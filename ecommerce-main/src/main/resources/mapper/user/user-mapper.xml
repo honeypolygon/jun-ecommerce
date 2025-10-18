@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.UserMapper">
+    <select id="selectUserId" parameterType="UserDTO" resultType="UserDTO">
+        SELECT * FROM user WHERE userId = #{userId}
+    </select>
+    <!-- <select id="loginUserInfo" parameterType="UserDTO" resultType="UserDTO"> -->
+    <select id="loginUserInfo" parameterType="String" resultType="UserDTO">
+      SELECT * FROM user WHERE userId = #{userId} <!--AND userPass = #{userPass}!-->
+    </select>
+    <select id="findByUserId" parameterType="String" resultType="String">
+      SELECT userId FROM user WHERE userEmail = #{email} 
+    </select>
+    <select id="findByUserPass" parameterType="UserDTO" resultType="UserDTO">
+      SELECT * FROM user WHERE userId = #{userId} AND userEmail = #{email}
+    </select>
+    <select id="findByEmail" parameterType="string" resultType="UserDTO">
+    SELECT * FROM user WHERE userEmail = #{email}
+    </select>
+    <update id="updateUserPass" parameterType="hashmap">
+    UPDATE user SET userPass = #{tempPassword} WHERE userId = #{userId}
+    </update>
+    <select id="getUserRole" resultType="String">
+    SELECT userRole FROM user WHERE userId = #{userId}
+    </select>
+
+    <!-- 회원가입 아이디 중복 확인 -->
+    <select id="countByUserId" parameterType="String" resultType="int">
+      SELECT COUNT(*) FROM user WHERE userId = #{userId}
+    </select>
+    
+    <!-- 회원가입 처리 -->
+    <insert id="insertUser" parameterType="com.ecommerce.project.dto.UserDTO">
+      INSERT INTO `user` (
+          userId, userPass, userName, userBirth, userEmail, userTel,
+          zipCode, address, detailAddress, extraAddress,
+          privacyYn, receiveYn, loginType, createDtm, updateDtm
+      ) VALUES (
+          #{userId}, #{userPass}, #{userName}, #{userBirth}, #{userEmail}, #{userTel},
+          #{zipCode}, #{address}, #{detailAddress}, #{extraAddress},
+          #{privacyYn}, #{receiveYn}, #{loginType}, NOW(), NOW()
+      )
+    </insert>
+    <insert id="kakaoInsertUser" parameterType="UserDTO">
+    INSERT INTO `user`(
+          userName, userId, userEmail,userTel,
+          zipCode, address, detailAddress, extraAddress,
+          privacyYn, receiveYn, loginType
+      ) VALUES (
+          #{userName}, #{userId}, #{userEmail},#{userTel},
+          #{zipCode}, #{address}, #{detailAddress}, #{extraAddress},
+          #{privacyYn}, #{receiveYn}, #{loginType}
+      )
+    </insert>
+    <!-- 개인정보수정 전 본인확인 -->
+    <select id="selectUserById" resultType="com.ecommerce.project.dto.UserDTO">
+        SELECT * FROM user WHERE userId = #{userId}
+    </select>
+    <!-- 개인정보수정 후 저장 -->
+    <update id="updateUser" parameterType="com.ecommerce.project.dto.UserUpdateDTO">
+        UPDATE user
+        SET 
+            userName = #{userName},
+            userBirth = #{userBirth},
+            userEmail = #{userEmail},
+            userTel = #{userTel},
+            zipCode = #{zipCode},
+            address = #{address},
+            detailAddress = #{detailAddress},
+            extraAddress = #{extraAddress},
+            receiveYn = #{receiveYn},
+            updateDtm = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 비밀번호 변경 -->
+    <update id="updateUserPassword" parameterType="com.ecommerce.project.dto.UserNewPasswordDTO">
+        UPDATE user
+        SET userPass = #{userPass},
+            updateDtm = NOW()
+        WHERE userId = #{userId}
+    </update>
+
+    <!-- 회원탈퇴(삭제) -->
+    <delete id="deleteUser" parameterType="string">
+        DELETE FROM user WHERE userId = #{userId}
+    </delete>
+
+    <!-- 회원탈퇴(사유) -->
+    <insert id="insertWithdrawal">
+        INSERT INTO withdraw_reason (userId, reason, feedback)
+        VALUES (#{userId}, #{reason}, #{feedback})
+    </insert>
+
+    <select id="selectUserPopupList" resultType="hashMap">
+      SELECT 
+        p.id, p.popName, p.attachId, p.width, p.height
+        , p.top, p.`left`, p.linkUrl, p.scrollYn, p.oneDayYn
+        , p.closeYn, p.blankYn, p.startDtm, p.endDtm
+        , af.fileName, af.filePath
+      FROM popup p
+        inner join attach_file af ON p.attachId = af.id AND af.fileType = 'P'
+      WHERE 1=1
+        AND p.useYn = 'Y'
+          AND ((startDtm IS NULL AND endDtm IS NULL) OR NOW() BETWEEN startDtm AND endDtm)
+    </select>
+
+    <select id="selectUserPopupInfo" parameterType="int" resultType="hashmap">
+      SELECT
+        p.id, p.popName, p.attachId, p.width, p.height
+        , p.top, p.left, p.linkUrl, p.scrollYn, p.oneDayYn
+        , p.closeYn, p.blankYn, p.startDtm, p.endDtm
+        , af.fileName, af.filePath, af.fileWidth, af.fileHeight
+      FROM popup p
+        inner join attach_file af ON p.attachId = af.id
+      WHERE 1=1
+        AND p.id = #{id}
+    </select>
+
+    <select id="selectBannerList" resultType="hashmap">
+      SELECT 
+        b.id, b.linkUrl, af.fileName, af.filePath
+      FROM banner b
+        inner join attach_file af on b.attachId = af.id AND af.fileType = 'B'
+      WHERE 1=1
+        AND useYn = 'Y'
+      ORDER BY sortOrder ASC
+    </select>
+  </mapper>
+
+  

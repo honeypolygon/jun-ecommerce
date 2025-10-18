@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly</title>
+
+    <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/user_style.css" />
+    <link rel="stylesheet" href="/css/user-mypage.css" />
+
+    <script src="../../lib/jquery/jquery.min.js"></script>
+    <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/js/myWishlist.js"></script>
+</head>
+
+<body>
+    <!--header-->
+    <div th:replace="include/user-header::user-header"></div>
+
+    <div class="wrapper">
+        <!-- aside -->
+        <aside class="aside" th:replace="include/user-mypage::user-mypage"></aside>
+
+        <!-- main content -->
+        <main class="content container mt-4">
+            <h5>관심 물품</h5>
+            <table id="ongoingBidsTable" class="table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>상품명</th>
+                        <th>현재가</th>
+                        <th>등록일시</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <nav class="pagination-wrapper text-center mt-3">
+                <ul id="wishlistPagination" class="pagination justify-content-center"></ul>
+            </nav>
+        </main>
+    </div>
+
+    <!--footer-->
+    <div th:replace="include/user-footer::user-footer"></div>
+
+</body>
+
+</html>

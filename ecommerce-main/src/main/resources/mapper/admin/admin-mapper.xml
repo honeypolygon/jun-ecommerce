@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.AdminMapper">
+
+    <select id="excelDownloadUserInfoList" parameterType="SearchDTO" resultType="hashmap">
+      SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, Z.*
+        FROM (
+          SELECT user.userName, user.userId, user.userEmail, IFNULL(user.userBirth, '-') AS userBirth, user.userTel, user.userYn, user.userRole
+            , IF(MAX(history.loginDtm) IS NULL, '-', MAX(history.loginDtm)) AS loginDtm
+          FROM user AS user
+            LEFT OUTER JOIN login_history AS history ON (user.id = history.userSeq)
+          WHERE 1=1
+            <if test='searchUserYn != null and searchUserYn != "" '>
+              AND user.userYn = #{searchUserYn}
+            </if>
+            <if test='searchUserRole != null and searchUserRole != "" '>
+              AND user.userRole = #{searchUserRole}
+            </if>
+            <choose>
+              <when test='(searchKey == null and searchKey = "") and (searchWord != null and searchWord != "")'>
+                  AND (
+                    user.userId LIKE CONCAT('%', #{searchWord}, '%')
+                    OR user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                    OR user.userEmail LIKE CONCAT('%', #{searchWord}, '%')
+                    OR user.userTel LIKE CONCAT('%', #{searchWord}, '%')
+                  )
+              </when>
+              <otherwise>
+                <if test='searchKey != null and searchKey != "" '>
+                    <if test='searchKey == "userId" and searchWord != null and searchWord != "" '>
+                      AND user.userId LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                    <if test='searchKey == "userName" and searchWord != null and searchWord != "" '>
+                      AND user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                    <if test='searchKey == "userEmail" and searchWord != null and searchWord != "" '>
+                      AND user.userEmail LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                    <if test='searchKey == "userTel" and searchWord != null and searchWord != "" '>
+                      AND user.userTel LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                </if>
+              </otherwise>
+
+            </choose>
+          GROUP BY user.id
+          ORDER BY user.id ASC
+        ) Z, (SELECT @ROWNUM:=#{offset}) R
+    </select>
+
+    <select id="excelDownloadLoginHistoryList" parameterType="searchDTO" resultType="hashmap">
+      SELECT  Z.*
+      FROM (
+        SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, user.userId, user.userName, lh.loginIp, lh.loginBrowser, DATE_FORMAT(lh.loginDtm, '%Y-%m-%d %T') AS loginDtm
+        FROM login_history lh
+        LEFT OUTER JOIN user AS user ON (lh.userSeq = user.id)
+          , (SELECT @ROWNUM:=0) R
+        WHERE 1=1
+          <if test='searchLoginBrowser != null and searchLoginBrowser != "" '>
+            AND UPPER(lh.loginBrowser) = UPPER(#{searchLoginBrowser})
+          </if>
+          <if test='searchStartDate != null and searchStartDate != "" '>
+            <![CDATA[
+              AND lh.loginDtm >= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d %T')
+            ]]>
+          </if>
+          <if test='searchEndDate != null and searchEndDate != "" '>
+            <![CDATA[
+              AND lh.loginDtm < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+            ]]>
+          </if>
+          <choose>
+            <when test='(searchKey == null and searchKey = "") and (searchWord != null and searchWord != "")'>
+            AND (
+                  UPPER(user.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                  OR lh.loginIp LIKE CONCAT('%', #{searchWord}, '%')
+              )
+            </when>
+            <otherwise>
+                <if test='searchKey == "id" and searchWord != null and searchWord != ""'>
+                  AND UPPER(user.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                </if>
+                <if test='searchKey == "name" and searchWord != null and searchWord != ""'>
+                  AND user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                </if>
+                <if test='searchKey == "ip" and searchWord != null and searchWord != ""'>
+                  AND lh.loginIp LIKE CONCAT('%', #{searchWord}, '%')
+                </if>
+            </otherwise>
+          </choose>
+      ) Z
+      ORDER BY Z.loginDtm DESC
+    </select>
+
+    <select id="excelDownloadMenuAccessList" parameterType="searchDTO" resultType="hashmap">
+            SELECT Z.*
+            FROM (
+                SELECT 
+                    FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, U.userId, U.userName, M.mapUrl
+                    , CASE WHEN (M.sourceUrl IS NULL OR M.sourceUrl = '') THEN '-'
+	                    ELSE M.sourceUrl END AS sourceUrl
+                    , M.menuName, M.useRole, H.accessIp, H.accessBrowser, DATE_FORMAT(H.accessDtm, '%Y-%m-%d %T') AS accessDtm
+                FROM menu_access_history H 
+                LEFT OUTER JOIN user U ON (H.userId = U.id)
+                LEFT OUTER JOIN menu M ON (H.accessMenuId = M.id)
+                , (SELECT @ROWNUM:=0) R
+                WHERE 1=1
+                    <if test='searchAccessBrowser != null and searchAccessBrowser != "" '>
+                        AND H.accessBrowser = #{searchAccessBrowser}
+                    </if>
+                    <if test='searchStartDate != null and searchStartDate != "" '>
+                        <![CDATA[
+                            AND H.accessDtm >= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d %T')
+                        ]]>
+                    </if>
+                    <if test='searchEndDate != null and searchEndDate != "" '>
+                        <![CDATA[
+                            AND H.accessDtm < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+                        ]]>
+                    </if>
+                    <if test='searchUrlInput != null and searchUrlInput !="" and searchUrlKind == "0"'>
+                        AND UPPER(M.mapUrl) LIKE CONCAT ('%', UPPER(#{searchUrlInput}), '%')
+                    </if>
+                    <if test='searchUrlInput != null and searchUrlInput !="" and searchUrlKind == "1"'>
+                        AND UPPER(M.sourceUrl) LIKE CONCAT ('%', UPPER(#{searchUrlInput}), '%')
+                    </if>
+                    <if test='searchUseRole != null and searchUseRole != "" '>
+                        AND M.useRole = #{searchUseRole}
+                    </if>
+                    <choose>
+                        <when test='searchKey != null and searchKey != "" '>
+                            <if test='searchKey == "1"'>
+                                AND UPPER(U.userId) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                            </if>
+                            <if test='searchKey == "2"'>
+                                AND UPPER(U.userName) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                            </if>
+                            <if test='searchKey == "3"'>
+                                AND H.accessIp LIKE CONCAT ('%', #{searchWord}, '%')
+                            </if>
+                            <if test='searchKey == "4"'>
+                                AND M.menuName LIKE CONCAT ('%', #{searchWord}, '%')
+                            </if>
+                        </when>
+                        <otherwise>
+                            <if test='searchWord != null and searchWord != ""'>
+                                AND (
+                                    UPPER(U.userId) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                                    OR UPPER(U.userName) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                                    OR H.accessIp LIKE CONCAT ('%', #{searchWord}, '%')
+                                    OR M.menuName LIKE CONCAT ('%', #{searchWord}, '%')
+                                )
+                            </if>
+                        </otherwise>
+                    </choose>
+            ) Z
+            ORDER BY Z.accessDtm DESC
+        </select>
+
+    <select id="selectUserIdInfo" parameterType="int" resultType="int">
+      SELECT id FROM user WHERE id = #{id}
+    </select>
+
+    <select id="selectMenuIdInfo" parameterType="String" resultType="int">
+      SELECT id
+      FROM menu 
+      WHERE 1=1
+        AND mapUrl = #{menuUrl}
+        AND parentId IS NOT NULL
+    </select>
+
+    <insert id="insertAccessMenuInfo" parameterType="map">
+      INSERT INTO menu_access_history ( userId, accessMenuId, accessIp, accessBrowser )
+      VALUES ( #{userId}, #{menuId}, #{ip}, #{browser} )
+    </insert>
+
+    <select id="selectTodayEndBidCount" resultType="map">
+      SELECT
+        (SELECT COUNT(*) FROM item WHERE DATE(auction_end_datetime) = CURDATE()) AS todayEndCount
+        , (SELECT COUNT(*) FROM suc_bid WHERE DATE(sucBidDtm) = CURDATE()) AS todaySucBidCount
+      FROM DUAL
+    </select>
+
+  </mapper>

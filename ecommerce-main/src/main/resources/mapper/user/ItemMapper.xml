@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ecommerce.project.mappers.user.ItemMapper">
+
+    <insert id="insertItem" parameterType="com.ecommerce.project.entity.Item"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO project.item (title, description, category_id, category_path, user_id,
+                                  start_price, prepaid_cost, collect_cost, bid_unit,
+                                  buyout_price, reserve_price, auction_start_datetime, auction_end_datetime,
+                                  auto_extend, delivery_method, mix_delivery, fee_responsibility,
+                                  shipping_area, shipping_days, size, tax_status,
+                                  view_count, favorite_count, status, deleted,
+                                  auction_code, create_dtm, update_dtm)
+        VALUES (#{title}, #{description}, #{categoryId}, #{categoryPath}, #{userId},
+                #{startPrice}, #{prepaidCost}, #{collectCost}, #{bidUnit},
+                #{buyoutPrice}, #{reservePrice}, #{auctionStartDatetime}, #{auctionEndDatetime},
+                #{autoExtend}, #{deliveryMethod}, #{mixDelivery}, #{feeResponsibility},
+                #{shippingArea}, #{shippingDays}, #{size}, #{taxStatus},
+                #{viewCount}, #{favoriteCount}, #{status}, #{deleted},
+                #{auctionCode}, #{createDtm}, #{updateDtm})
+    </insert>
+
+
+<!-- 상품 리스트(-Ryu) -->
+<select id="selectAllItems" resultType="com.ecommerce.project.entity.Item">
+        SELECT
+        id, title, description, category_id, category_path,
+        user_id, start_price, prepaid_cost, collect_cost, bid_unit,
+        buyout_price, reserve_price, auction_start_datetime, auction_end_datetime,
+        auto_extend, delivery_method, mix_delivery, fee_responsibility,
+        shipping_area, shipping_days, size, tax_status,
+        view_count, favorite_count, status, deleted,
+        auction_code, create_dtm, update_dtm
+         FROM item
+         WHERE deleted = 0
+          ORDER BY id DESC
+</select>
+        
+<select id="selectItemById" resultType="com.ecommerce.project.dto.ItemDTO">
+    SELECT 
+        i.id,
+        i.title,
+        i.description,
+        i.size,
+        i.tax_status,
+        i.category_id,
+        i.category_path,
+        i.start_price,
+        i.bid_unit,
+        i.auction_start_datetime,
+        i.auction_end_datetime,
+        i.delivery_method,
+        i.fee_responsibility,
+        i.prepaid_cost,
+        i.collect_cost,
+        i.mix_delivery,
+        i.user_id,
+        i.view_count,
+        i.favorite_count,
+        i.status,
+        i.deleted,
+        i.auction_code,
+        i.create_dtm,
+        i.update_dtm
+    FROM item i
+    WHERE i.id = #{id}
+</select>
+
+   <select id="selectAllItemsWithSummary" resultType="com.ecommerce.project.dto.ItemDTO">
+  SELECT 
+    i.id,
+    i.title,
+    i.description,
+    i.start_price,
+    i.bid_unit,
+    i.view_count,
+    i.auction_start_datetime,
+    i.auction_end_datetime,
+
+    (SELECT MAX(b.bidPrice) FROM bid b WHERE b.productSeq = i.id) AS highestBidPrice,
+    
+    (SELECT COUNT(*) FROM bid b WHERE b.productSeq = i.id) AS bidCount
+
+  FROM item i
+  WHERE i.deleted = 0
+  ORDER BY i.id DESC
+</select>
+
+<select id="selectStartPriceById" resultType="int">
+    SELECT start_price
+    FROM item
+    WHERE id = #{itemId}
+</select>
+
+<!-- -Ryu -->
+</mapper>

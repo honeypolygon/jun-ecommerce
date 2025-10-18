@@ -1,0 +1,398 @@
+*{
+  box-sizing: border-box;
+}
+
+
+
+/****** nav   ********/
+.section-inner {
+
+  width: 1200px;
+
+  margin-left: auto;
+  margin-right: auto;
+}
+.list-main-title{
+  font-size: 40px;
+  font-weight: 500;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  padding: 10px;
+}
+.list-main-sub-text{
+  text-align: center;
+  font-size: 16px;
+  margin-top: 4px;
+  margin-bottom: 40px;
+  line-height: 24px;
+}
+
+.item-filter{
+ border-bottom: 1px solid #ddd;
+ align-items: center;
+ position: relative;
+}
+
+.item-filter-area{
+ margin-top: 20px;
+ margin-bottom: 20px;
+ width: 100%;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+}
+
+.item-search-box{
+  width: 362px;
+  height: 40px;
+  font-size: 13px;
+  line-height: 24px;
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-left: 40px;
+}
+.item-search-box b{
+  color: #f53743;
+  font-weight: 500;
+
+}
+.item-search{
+  width: 260px;
+  height: 40px;
+  cursor: pointer;
+}
+.searchtext{
+  width: calc(100% - 32px);
+  height: 40px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 15px;
+}
+.search-icon{
+  margin-left: -35px;
+  color: #626262;
+}
+
+/**** 아이템 셀렉트 ****/
+.type-btn{
+  margin-left: 25px;
+  margin-top:5px
+}
+.col-btn1{
+ width:22px;
+ height: 20px;
+ margin-right: 20px;
+ background-image: url("../images/productImage/btn-1-unfill.png");
+ background-color: #fff;
+ background-size: 22px;
+ background-repeat: no-repeat;
+ border: none;
+ cursor: pointer;
+}
+.col-btn2{
+ width: 22px;
+ height: 20px;
+ background-image: url("../images/productImage/btn-2-unfill.png");
+ background-color: #fff;
+ background-size: 22px;
+ background-repeat: no-repeat;
+ border: none;
+ cursor: pointer;
+}
+
+
+.col-btn1.fill{
+  background-image: url("../images/productImage/btn-1-fill.png");
+}
+
+.col-btn2.fill {
+  background-image: url("../images/productImage/btn-2-fill.png");
+}
+
+.item-select-box{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 430px;
+  height: 40px;
+  margin-right: 40px;
+}
+
+.selector{
+  width: 140px;
+  height: 40px;
+  border-radius: 5px;  
+  padding: 10px;
+  color: #333;
+  border: 1px solid #626262;
+  font-size: 13px;
+  align-items: center;
+  
+}
+/******** item-list   ********/
+#row{
+  margin-left: auto;
+  margin-right: auto;
+  width: 1200px;
+}
+#row>div {
+  margin-bottom:30px;
+}
+#row img{
+  max-width:100%;
+}
+
+.imginner{
+  position:absolute;
+  top:0;
+  left:0;
+  width: 206px;
+  height: 206px;
+  border-radius: 10px;
+}
+.imgbox{
+  width: 206px;
+  height: 206px;
+}
+.imginner img{
+  width:inherit;
+  height:inherit;
+  object-fit: cover;
+  position: relative;
+}
+.imagelist-box{
+  width: 208px;
+}
+.imagelist-box a{
+  list-style: none;
+  color: #222;
+}
+.imagelist-box p{
+  margin-bottom: 10px;
+  margin-left: -15px;
+  width: 206px;
+}
+.pd-seller, .pd-price, .pd-infor{
+  color: #626262;
+  font-size: 14px;
+}
+.pd-desc a{
+  text-decoration: none;
+}
+.price{
+  font-size: 20px;
+  font-weight: 500;
+  color: #222;
+}
+.jstext{
+  margin-left: -15px;
+  margin-bottom:5px ;
+  font-size: 13px;
+
+}
+.wall{
+  font-size: 16px;
+  font-weight: 300;
+}
+.timer{
+  font-size: 20px;
+}
+
+/***  관심상품 하트  ***/
+.ri-heart-fill{
+  width: 40px;
+  height: 40px;
+  display: inline-block;
+  color: #dbdbdb;
+  border: 1px solid #e9e9e9;
+  background-color: #fafafa;
+  text-align: center;
+  line-height: 40px;
+  font-size: 20px;
+  border-radius: 25px;
+  position: absolute;
+  top: 155px;
+  left: 155px;
+  z-index: 80;
+  cursor: pointer;
+}
+
+
+/**** 페이징 ****/
+.paging{
+  display:flex;
+  justify-content: center;
+  list-style:none;
+  margin-top: 20px;
+  margin-bottom: 50px;
+  padding:0;
+ align-items: center;
+
+}
+
+.paging li a{
+  display:block;
+  padding:6px 10px;
+  border-radius: 5px;
+  margin-left: 5px;
+  margin-right: 5px;
+  font-size:14px;
+  color: #222;
+  text-decoration: none;
+}
+.paging li a:hover{
+  background:#f7f7f7;
+  color:#222;
+  text-decoration: none;
+}
+.paging li a.act{
+  background:#222;
+  color:#fff;
+}
+/***  **/
+.paging .disabled {
+  pointer-events: none;
+  color: #ccc;
+}
+.paging .act {
+  font-weight: bold;
+  color: red;
+}
+/**  **/
+.arrow{
+  font-size: 22px;
+}
+
+
+/*****  그리드  ****/
+#row.list-view .imginner {
+  position: static; /* 👈 리스트 뷰에서는 포지션 초기화 */
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#row.list-view .imginner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* 리스트 뷰 전체 컨테이너 */
+.row.list-view {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.list-view {
+  width: 1140px;
+  margin: 0 auto;
+  display: block; /* 혹은 flex/grid로 되어 있으면 block으로 변경 */
+}
+
+/* 리스트 뷰에서 아이템 박스 정렬 */
+
+#row.list-view .imagelist-box {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+}
+
+#row.list-view .imgbox {
+  width: 180px;
+  height: 180px;
+  flex-shrink: 0;
+}
+
+#row.list-view .textbox {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#row.list-view .textbox p {
+  margin: 4px 0;
+  margin-left: 30px;
+  width: 80%;
+}
+
+
+
+#row.list-view .pd-price .price,#row.list-view .pd-price {
+  font-size: 25px;
+  color: #575757;
+}
+#row.list-view .pd-desc{
+  font-size: 20px;
+  font-weight: 500;
+  margin-top: 5px;
+}
+#row.list-view .pd-infor{
+  font-size: 16px;
+  color: #222;
+}
+#row.list-view .pd-seller{
+  font-size: 16px;
+}
+
+#row.list-view .actionbox{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  margin-left: auto;
+  padding-left: 35px;
+  border-left: 2px solid #e9e9e9;
+  width: 200px;
+  height: 150px;
+  margin-right: 50px;
+}
+#row.list-view .detail-btn{
+  width: 130px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  border: 1px solid #222;
+  background: #222;
+  cursor: pointer;
+  border-radius: 5px;
+  align-items: center;
+  text-decoration: none;
+  text-align: center;
+}
+#row.list-view .wishlist-btn{
+  width: 130px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #222;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+  border-radius: 5px;
+  align-items: center;
+
+}
+.ri-heart-3-fill{
+  color: #dbdbdb;
+}
+.colorHeart{
+  color: #f53743;
+}
+.text-red{
+  color: #f53743;
+  font-weight: bold;
+}
+.textbox p {
+  margin: 2px 0 ; 
+}
+.textbox{
+  margin-left: -15px;
+}

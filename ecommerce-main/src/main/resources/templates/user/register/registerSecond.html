@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>registerSecond</title>
+
+    <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/user_style.css" />
+    <link rel="stylesheet" href="/css/user_register_style.css" />
+
+    <script src="../../lib/jquery/jquery.min.js"></script>
+    <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/js/user_registerS.js"></script>
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="https://developers.kakao.com/sdk/js/kakao.js"></script>
+    
+</head>
+<body>
+
+    <!--header-->
+    <div th:replace="include/user-header::user-header"></div>
+
+    <!-- 위치 -->
+    <div class="locationTitle mobilePd">
+        <div class="containerRegi default">
+            <div class="rowRegi">
+                <i class="fa fa-home"></i> 홈 <i class="fa fa-angle-right"></i> 회원서비스 <i class="fa fa-angle-right"></i> <strong class="fcBlue">회원가입</strong>
+            </div>
+            <div class="rowRegi">
+                <h2 class="fs-md"><strong class="fcBlack">회원가입</strong></h2>
+            </div>
+        </div>
+    </div>
+    <!-- /위치 -->
+
+    <div id="subContentsWrap" class="mobilePd">
+        <div class="containerRegi">
+
+            <!-- 회원가입(2) -->
+            <form name="frmUser" id="myform" enctype="multipart/form-data" method="post" action="/user/register/registerThird">
+                <input type="hidden" id="loginType" th:value="${loginType}" />
+
+                <!-- 순서 -->
+                <div class="rowRegi visible-lg visible-md visible-sm">
+                    <ul class="join-stop clearfix">
+                        <li><span class="step">STEP01</span><span class="step-tit">약관동의 및<br> 본인확인</span></li>
+                        <li class="on"><span class="step">STEP02</span><span class="step-tit">정보입력</span></li>
+                        <li><span class="step">STEP03</span><span class="step-tit">가입완료</span></li>
+                    </ul>
+                </div>
+                <!-- /순서 -->
+
+                <!-- 입력 -->
+                <h3 class="subTitle fs-md">기본정보입력</h3>
+
+                <div style="float:right;"><i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i> 필수입력</div>
+                <div class="rowRegi mt40">
+                    <div class="tableDefault">
+                        <table>
+
+                            <colgroup>
+                                <col />
+                                <col />
+                            </colgroup>
+
+                            <tr>
+                                <th><label for="userName">이름<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <div class="input-group">
+                                            <th:block th:if="${kakaoInfo != null}">
+                                                <input type="text" id="userName" name="userName" th:value="${kakaoInfo['nickname']}" class="form-control dpInblock w280 mr5 engOnly joinId" autocomplete="username" />
+                                            </th:block>
+                                            <th:block th:unless="${kakaoInfo != null}">
+                                                <input type="text" id="userName" name="userName" value="" class="form-control dpInblock w280 mr5 engOnly joinId" autocomplete="username" />
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <div th:if="${loginType == 'GENERAL'}">
+                            <tr id="row-userNum">
+                                <th><label for="usernum1a">주민등록번호<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <div class="form-group">
+                                            <input id="usernum1a" maxlength="6" value="" type="text" class="form-control dpInblock w140 joinVw30" aria-label="주민등록번호 앞 6자리" />
+                                            <span>-</span>
+                                            <input id="usernum1b" maxlength="7" value="" type="text" class="form-control dpInblock w140 joinVw30" aria-label="주민등록번호 뒤 7자리" />
+                                            <!-- 숨겨진 input 추가 -->
+                                            <input type="hidden" id="userBirth" name="userBirth" autocomplete="bday"/>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </div>
+
+                            <tr>
+                                <th><label for="userId">아이디<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <div class="input-group">
+                                             <th:block th:if="${kakaoInfo != null}">
+                                                <input id="userId" name="userId" th:value="${kakaoInfo['kakaoEmail']}" class="form-control dpInblock w280 mr5 engOnly joinId" readonly autocomplete="userId" />
+                                             </th:block>
+                                            <th:block th:unless="${kakaoInfo != null}">
+                                            <input id="userId" name="userId" value="" type="text" class="form-control dpInblock w280 mr5 engOnly joinId" autocomplete="userId" />
+                                            <button id="btnIdUseCheck" type="button" class="btn btn-dark-gray" data-toggle="modal" data-target="#myModal1">중복확인</button>
+                                            <span id="userIdMessage" class="joinSpanTxt text-black">※영문자, 숫자를 포함한 5~12자 입력하세요.</span>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <div th:if="${loginType == 'GENERAL'}">
+                            <tr id="row-userPass">
+                                <th><label for="userPass">비밀번호<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <input id="userPass" name="userPass" value="" type="password" class="form-control w280 joinW240" autocomplete="new-password" />
+                                        <span id="strongPasswordMessage" class="joinSpanTxt text-black">※영문자, 숫자, 특수문자를 포함한 8자 이상 입력하세요.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row-userPass2">
+                                <th><label for="userPass2">비밀번호 확인<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <input id="userPass2" value="" type="password" class="form-control w280 joinW240" autocomplete="new-password" />
+                                        <span class="mismatch-message hide joinSpanTxt text-danger">※비밀번호가 일치하지 않습니다.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            </div>
+                            <tr>
+                                <th><label for="phone2a">휴대폰<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <div class="form-group">
+                                            <input type="hidden" id="userTel" name="userTel" value="" autocomplete="tel"/>
+                                            <input id="phone2a" value="" type="text" class="form-control dpInblock w70 joinPhone numberOnly" aria-label="휴대폰 번호 첫번째 3자리" />
+                                            <span>-</span>
+                                            <input id="phone2b" value="" type="text" class="form-control dpInblock w70 joinPhone numberOnly" aria-label="휴대폰 번호 가운데 4자리" />
+                                            <span>-</span>
+                                            <input id="phone2c" value="" type="text" class="form-control dpInblock w70 joinPhone numberOnly" aria-label="휴대폰 번호 마지막 4자리" />
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr id="row-userEmail">
+                                <th><label for="emaila">이메일<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <div class="form-group">
+                                            <input type="hidden" id="userEmail" name="userEmail" value="" autocomplete="email" />
+                                            <th:block th:if="${kakaoInfo != null}">
+                                                <input type="hidden" id="email" th:value="${kakaoInfo['kakaoEmail']}" class="form-control dpInblock w140 joinVw30" readonly aria-label="이메일 아이디" />
+                                                <span>@</span>
+                                                <!-- <input type="text" id="emailb" th:value="${kakaoInfo['kakaoEmail2']}" class="form-control dpInblock w140 joinVw30 mr-2" readonly aria-label="이메일 도메인" />
+                                                <select id="emailc" class="form-control dpInblock joinEmailSel" aria-label="이메일 도메인 선택" disabled>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == ''}" value="none">선택</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'naver.com'}" value="naver.com">naver.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'nate.com'}" value="nate.com">nate.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'dreamwiz.com'}" value="dreamwiz.com">dreamwiz.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'yahoo.co.kr'}" value="yahoo.co.kr">yahoo.co.kr</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'empal.com'}" value="empal.com">empal.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'unitel.co.kr'}" value="unitel.co.kr">unitel.co.kr</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'gmail.com'}" value="gmail.com">gmail.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'korea.com'}" value="korea.com">korea.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'chol.com'}" value="chol.com">chol.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'paran.com'}" value="paran.com">paran.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'freechal.com'}" value="freechal.com">freechal.com</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'hanmail.net'}" value="hanmail.net">hanmail.net</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'daum.net'}" value="daum.net">daum.net</option>
+                                                    <option th:selected="${kakaoInfo['kakaoEmail2'] == 'hotmail.com'}" value="hotmail.com">hotmail.com</option>
+                                                    <option th:selected="${
+                                                                            kakaoInfo['kakaoEmail2'] != '' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'naver.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'nate.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'dreamwiz.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'yahoo.co.kr' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'empal.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'unitel.co.kr' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'gmail.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'korea.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'chol.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'paran.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'freechal.com' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'hanmail.net' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'daum.net' &&
+                                                                            kakaoInfo['kakaoEmail2'] != 'hotmail.com'
+                                                
+                                                                        }" value="">직접입력</option>
+                                                </select> -->
+                                            </th:block>
+                                            <th:block th:unless="${kakaoInfo != null}">
+                                                <input type="text" id="emaila" value="" class="form-control dpInblock w140 joinVw30" aria-label="이메일 아이디" />
+                                                <span>@</span>
+                                                <input type="text" id="emailb" value="" class="form-control dpInblock w140 joinVw30 mr-2" readonly aria-label="이메일 도메인" />
+                                                <select id="emailc" class="form-control dpInblock joinEmailSel" aria-label="이메일 도메인 선택">
+                                                    <option value="none">선택</option>
+                                                    <option value="naver.com">naver.com</option>
+                                                    <option value="nate.com">nate.com</option>
+                                                    <option value="dreamwiz.com">dreamwiz.com</option>
+                                                    <option value="yahoo.co.kr">yahoo.co.kr</option>
+                                                    <option value="empal.com">empal.com</option>
+                                                    <option value="unitel.co.kr">unitel.co.kr</option>
+                                                    <option value="gmail.com">gmail.com</option>
+                                                    <option value="korea.com">korea.com</option>
+                                                    <option value="chol.com">chol.com</option>
+                                                    <option value="paran.com">paran.com</option>
+                                                    <option value="freechal.com">freechal.com</option>
+                                                    <option value="hanmail.net">hanmail.net</option>
+                                                    <option value="daum.net">daum.net</option>
+                                                    <option value="hotmail.com">hotmail.com</option>
+                                                    <option value="">직접입력</option>
+                                                </select>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2"><label for="zipCode">주소<i class="fa-solid fa-asterisk fa-2xs" style="color: #f03f57;"></i></label></th>
+                                <td>
+                                    <div class="form-inline">
+                                        <div class="input-group">
+                                            <input id="zipCode" name="zipCode" value="" type="text" class="form-control dpInblock w140 mr5" readonly autocomplete="street-address" />
+                                            <button id="btnJusoPop" type="button" class="btn btn-dark-gray">주소 검색</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 1px solid #ddd !important;">
+                                    <div class="form-group in-default"> <!-- 2021.11.30  상세주소 왼쪽 선이 사라져서 스타일 강제 설정 -->
+                                        
+                                        <div class="col-md-6 in-adress">
+                                            <div class="form-group">
+                                                <!-- 기본주소 -->
+                                                <input id="address" name="address" value="" type="text" class="form-control" readonly autocomplete="street-address" aria-label="기본주소" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 in-adress">
+                                            <div class="form-group">
+                                                <!-- 참고주소 -->
+                                                <input id="extraAddress" name="extraAddress" value="" type="text" class="form-control" readonly autocomplete="street-address" aria-label="참고주소" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 in-adress">
+                                            <div class="form-group">
+                                                <!-- 상세주소 -->
+                                                <input id="detailAddress" name="detailAddress" value="" type="text" class="form-control joinAddr" autocomplete="street-address" aria-label="상세주소" />
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <!-- 주소 검색 모달 창 -->
+                        <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="myModalLabel">주소 검색</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <!-- 우편번호 검색 결과를 표시할 영역 -->
+                                        <div id="postcode_search_result" style="width:100%;height:400px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <!-- /입력 -->
+
+                <!-- 버튼 -->
+                <div class="rowRegi text-center mt50">
+                    <!-- type="submit" 으로 할 경우 유효성 검사 무시되고, 미입력하여도 가입완료 됨.-->
+                    <button type="button" id="submitBtn" class="btn btn-lg btn-blue fs16 w160">가입하기</button>
+                </div>
+                <!-- /버튼 -->
+                 
+            </form>
+            <!-- /회원가입(2) -->
+
+        </div>
+    </div>
+
+    <!--footer-->
+    <div th:replace="include/user-footer::user-footer"></div>
+   <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const loginTypeInput = document.getElementById("loginType");
+        const loginType = loginTypeInput ? loginTypeInput.value : "GENERAL";
+
+        if (loginType === "KAKAO") {
+            const hideRowIds = [
+                "row-userNum",
+                "row-userEmail",
+                "row-userPass",
+                "row-userPass2"
+            ];
+
+            hideRowIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = "none";
+         });
+    }
+});
+</script>
+</body>
+</html>

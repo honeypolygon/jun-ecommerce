@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.AdminUserMapper">
+
+    <select id="selectUserInfoList" parameterType="SearchDTO" resultType="hashmap">
+        SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, Z.*
+        FROM (
+          SELECT user.*, IF(MAX(history.loginDtm) IS NULL, '-', MAX(history.loginDtm)) AS loginDtm
+          FROM user AS user
+            LEFT OUTER JOIN login_history AS history ON (user.id = history.userSeq)
+          WHERE 1=1
+            <if test='searchUserYn != null and searchUserYn != "" '>
+              AND user.userYn = #{searchUserYn}
+            </if>
+            <if test='searchUserRole != null and searchUserRole != "" '>
+              AND user.userRole = #{searchUserRole}
+            </if>
+            <choose>
+              <when test='(searchKey == null and searchKey = "") and (searchWord != null and searchWord != "")'>
+                  AND (
+                    user.userId LIKE CONCAT('%', #{searchWord}, '%')
+                    OR user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                    OR user.userEmail LIKE CONCAT('%', #{searchWord}, '%')
+                    OR user.userTel LIKE CONCAT('%', #{searchWord}, '%')
+                  )
+              </when>
+              <otherwise>
+                <if test='searchKey != null and searchKey != "" '>
+                    <if test='searchKey == "userId" and searchWord != null and searchWord != "" '>
+                      AND user.userId LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                    <if test='searchKey == "userName" and searchWord != null and searchWord != "" '>
+                      AND user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                    <if test='searchKey == "userEmail" and searchWord != null and searchWord != "" '>
+                      AND user.userEmail LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                    <if test='searchKey == "userTel" and searchWord != null and searchWord != "" '>
+                      AND user.userTel LIKE CONCAT('%', #{searchWord}, '%')
+                    </if>
+                </if>
+              </otherwise>
+
+            </choose>
+          GROUP BY user.id
+          ORDER BY user.id ASC
+        ) Z, (SELECT @ROWNUM:=#{offset}) R
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    
+    <select id="selectUserInfoListCount" parameterType="SearchDTO" resultType="int">
+        SELECT COUNT(user.id)
+        FROM user as user
+        WHERE 1=1
+          <if test='searchUserYn != null and searchUserYn != "" '>
+            AND user.userYn = #{searchUserYn}
+          </if>
+          <if test='searchUserRole != null and searchUserRole != "" '>
+            AND user.userRole = #{searchUserRole}
+          </if>
+          <choose>
+            <when test='(searchKey == null and searchKey = "") and (searchWord != null and searchWord != "")'>
+                AND (
+                  user.userId LIKE CONCAT('%', #{searchWord}, '%')
+                  OR user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                  OR user.userEmail LIKE CONCAT('%', #{searchWord}, '%')
+                  OR user.userTel LIKE CONCAT('%', #{searchWord}, '%')
+                )
+            </when>
+            <otherwise>
+              <if test='searchKey != null and searchKey != "" '>
+                  <if test='searchKey == "userId" and searchWord != null and searchWord != "" '>
+                    AND user.userId LIKE CONCAT('%', #{searchWord}, '%')
+                  </if>
+                  <if test='searchKey == "userName" and searchWord != null and searchWord != "" '>
+                    AND user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                  </if>
+                  <if test='searchKey == "userEmail" and searchWord != null and searchWord != "" '>
+                    AND user.userEmail LIKE CONCAT('%', #{searchWord}, '%')
+                  </if>
+                  <if test='searchKey == "userTel" and searchWord != null and searchWord != "" '>
+                    AND user.userTel LIKE CONCAT('%', #{searchWord}, '%')
+                  </if>
+              </if>
+            </otherwise>
+
+          </choose>
+    </select>
+
+    <select id="selectUserInfo" parameterType="int" resultType="UserDTO">
+      SELECT * FROM user
+      WHERE 1=1
+        AND ID = #{id}
+    </select>
+
+    <select id="selectEmailCode" resultType="hashmap">
+      SELECT commCode, codeKorName
+      FROM comm_code
+      WHERE 1=1
+        AND useYn = 'Y'
+        AND groupCode = 'EMAIL_CD'
+    </select>
+
+    <select id="selectTelCode" resultType="hashmap">
+      SELECT commCode, codeKorName
+      FROM comm_code
+      WHERE 1=1
+        AND useYn = 'Y'
+        AND groupCode = 'TEL_CD'
+    </select>
+
+    <update id="updateUserInfo" parameterType="userDTO">
+      UPDATE user
+      SET
+        userName = #{userName}
+        , userBirth = #{userBirth}
+        , userEmail = #{userEmail}
+        , userTel = #{userTel}
+        , address = #{address}
+        , zipCode = #{zipCode}
+        , detailAddress = #{detailAddress}
+        , extraAddress = #{extraAddress}
+        , privacyYn = #{privacyYn}
+        , receiveYn = #{receiveYn}
+        , userYn = #{userYn}
+        , userRole = #{userRole}
+      WHERE 1=1
+        AND id = #{id}
+    </update>
+
+    <select id="selectLoginHistoryListPopup" parameterType="hashmap" resultType="hashMap">
+      SELECT 
+        Z.* FROM ( SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum
+	      , lh.loginHistoryId, lh.userSeq, lh.loginIp, lh.loginBrowser, DATE_FORMAT(lh.loginDtm, '%Y-%m-%d %T') as loginDtm
+      FROM login_history lh
+      , (SELECT @ROWNUM:=0) R 
+      WHERE 1=1
+        AND lh.userSeq = #{id}
+      ) Z
+      ORDER BY Z.loginDtm DESC 
+      LIMIT #{searchDTO.subOffset}, #{searchDTO.subPageSize}
+    </select>
+    
+    <select id="selectLoginHistoryListPopupTotalCount" parameterType="int" resultType="int">
+      SELECT COUNT(*)
+      FROM login_history lh
+        , (SELECT @ROWNUM:=0) R
+      WHERE 1=1
+        AND lh.userSeq = #{id}
+      ORDER BY lh.loginDtm DESC
+    </select>
+
+    <update id="updateUserPassword" parameterType="hashmap">
+      UPDATE user
+      SET userPass = #{password}
+      WHERE id = #{id}
+    </update>
+
+    <select id="selectLoginHistoryList" parameterType="searchDTO" resultType="hashmap">
+      SELECT  Z.*
+      FROM (
+        SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, user.userId, user.userName, lh.userSeq, lh.loginIp, lh.loginBrowser, lh.loginDtm
+        FROM login_history lh
+        LEFT OUTER JOIN user AS user ON (lh.userSeq = user.id)
+          , (SELECT @ROWNUM:=0) R
+        WHERE 1=1
+          <if test='searchLoginBrowser != null and searchLoginBrowser != "" '>
+            AND UPPER(lh.loginBrowser) = UPPER(#{searchLoginBrowser})
+          </if>
+          <if test='searchStartDate != null and searchStartDate != "" '>
+            <![CDATA[
+              AND lh.loginDtm >= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d %T')
+            ]]>
+          </if>
+          <if test='searchEndDate != null and searchEndDate != "" '>
+            <![CDATA[
+              AND lh.loginDtm < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+            ]]>
+          </if>
+          <choose>
+            <when test='(searchKey == null or searchKey == "") and (searchWord != null and searchWord != "")'>
+            AND (
+                  UPPER(user.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                  OR lh.loginIp LIKE CONCAT('%', #{searchWord}, '%')
+              )
+            </when>
+            <otherwise>
+                <if test='searchKey == "id" and searchWord != null and searchWord != ""'>
+                  AND UPPER(user.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                </if>
+                <if test='searchKey == "name" and searchWord != null and searchWord != ""'>
+                  AND user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                </if>
+                <if test='searchKey == "ip" and searchWord != null and searchWord != ""'>
+                  AND lh.loginIp LIKE CONCAT('%', #{searchWord}, '%')
+                </if>
+            </otherwise>
+          </choose>
+      ) Z
+      ORDER BY Z.loginDtm DESC
+      LIMIT #{offset}, #{pageSize}
+    </select>
+    
+    <select id="selectLoginHistoryListCount" parameterType="searchDTO" resultType="int">
+        SELECT COUNT(*)
+        FROM login_history lh
+          LEFT OUTER JOIN user AS user ON (lh.userSeq = user.id)
+        WHERE 1=1
+          <if test='searchLoginBrowser != null and searchLoginBrowser != "" '>
+            AND UPPER(lh.loginBrowser) = UPPER(#{searchLoginBrowser})
+          </if>
+          <if test='searchStartDate != null and searchStartDate != "" '>
+            <![CDATA[
+              AND lh.loginDtm >= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d %T')
+            ]]>
+          </if>
+          <if test='searchEndDate != null and searchEndDate != "" '>
+            <![CDATA[
+              AND lh.loginDtm < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+            ]]>
+          </if>
+          <choose>
+            <when test='(searchKey == null or searchKey == "") and (searchWord != null and searchWord != "")'>
+            AND (
+                  UPPER(user.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                  OR lh.loginIp LIKE CONCAT('%', #{searchWord}, '%')
+              )
+            </when>
+            <otherwise>
+                <if test='searchKey == "id" and searchWord != null and searchWord != ""'>
+                  AND UPPER(user.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                </if>
+                <if test='searchKey == "name" and searchWord != null and searchWord != ""'>
+                  AND user.userName LIKE CONCAT('%', #{searchWord}, '%')
+                </if>
+                <if test='searchKey == "ip" and searchWord != null and searchWord != ""'>
+                  AND lh.loginIp LIKE CONCAT('%', #{searchWord}, '%')
+                </if>
+            </otherwise>
+          </choose>
+    </select>
+
+  </mapper>

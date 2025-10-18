@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+
+</head>
+
+<body>
+<th:block th:fragment="user-main">
+  <nav class="floating-menu">
+    <h3 class="mt-3">최근 본 상품</h3>
+    <div class="last-pd"></div>
+    <a href="#" class="menu">구매 내역</a>
+    <a href="#" class="menu">판매 내역</a>
+    <a href="#" class="menu">관심물품</a>
+    <a href="#" class="menu">1:1 상담문의</a>
+  </nav>
+  <button type="button" class="top-btn" id="topbtn">
+    TOP<i class="bi bi-arrow-up"></i>
+  </button>
+
+  <!-- 캐러셀 (이미지 슬라이드) -->
+  <a href="#">
+    <div id="carouselExampleSlidesOnly" class="carousel slide mb-5 slide-box container" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active" th:each="banner : ${bannerList}">
+            <img th:src="@{${banner.filePath}}" th:alt="${banner.fileName}" width="100%;">
+        </div>
+        <!-- <div class="carousel-item active">
+          <img th:src="@{/images/banner.jpg}" alt="slide_1">
+        </div>
+        <div class="carousel-item">
+          <img th:src="@{/images/banner.jpg}" alt="slide_2">
+        </div>
+        <div class="carousel-item">
+          <img th:src="@{/images/banner.jpg}" alt="slide_3">
+        </div> -->
+      </div>
+    </div>
+  </a>
+  <!-- 카테고리 항목 -->
+  <!-- <div class="container category-container">
+    <h1 class="category-title">CATEGORY</h1>
+    <p class="category-subtitle">주요 카테고리</p>
+
+    <a th:href="@{/item/register}" class="btn btn-main-color">＋ 물품등록</a>
+
+    <div class="category-list">
+      <div class="text-center">
+        <a href="#" class="category-item">
+          <img th:src="@{/images/category_01.png}" alt="미술품">
+        </a>
+        <span class="category-text">미술품</span>
+      </div>
+      <div class="text-center">
+        <a href="#" class="category-item">
+          <img th:src="@{/images/category_02.png}" alt="미술품">
+        </a>
+        <span class="category-text">근현대생활사</span>
+      </div>
+      <div class="text-center">
+        <a href="#" class="category-item">
+          <img th:src="@{/images/category_03.png}" alt="미술품">
+        </a>
+        <span class="category-text">도서</span>
+      </div>
+      <div class="text-center">
+        <a href="#" class="category-item">
+          <img th:src="@{/images/category_04.png}" alt="미술품">
+        </a>
+        <span class="category-text">취미·수집</span>
+      </div>
+      <div class="text-center">
+        <a href="#" class="category-item">
+          <img th:src="@{/images/category_05.png}" alt="미술품">
+        </a>
+        <span class="category-text">중고생활용품</span>
+      </div>
+      <div class="text-center">
+        <a href="#" class="category-item">
+          <img th:src="@{/images/category_06.png}" alt="미술품">
+        </a>
+        <span class="category-text">삶의 흔적</span>
+      </div>
+    </div>
+  </div> -->
+  <div class="container category-container">
+    <h1 class="category-title">BEST ITEM</h1>
+  </div>
+  <div class="row container mt-5 me-auto ms-auto">
+    <p class="mb-0 mt-1">총 0000개의 상품</p>
+  </div>
+  <div class="row container justify-content-between ms-auto me-auto mb-5">
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/002.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/003.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/004.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/005.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/006.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="row container justify-content-between ms-auto me-auto mb-5">
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/007.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/008.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/009.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/010.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/011.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="row container justify-content-between ms-auto me-auto mb-5">
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/012.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/013.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/014.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/015.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/001.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="row container justify-content-between ms-auto me-auto mb-5">
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/016.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/017.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/018.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/019.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/020.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="container-fluid div-box">
+    <div class="d-flex flex-column flex-md-row align-items-center justify-content-center gap-4">
+      <!-- 왼쪽 텍스트 섹션 -->
+      <div class="text-center text-md-start mt-auto mb-auto pe-5">
+        <h1 class="fw-bold text-dark">BEST ITEM</h1>
+        <h2 class="text-dark">제1회 삶의흔적 경매</h2>
+        <p class="text-muted">학술/문화 콘텐츠 프리미엄 경매</p>
+        <button type="button" class="btn btn-dark px-4 py-2 mt-2 shadow">
+          바로가기
+        </button>
+      </div>
+
+      <!-- 오른쪽 카드 섹션 -->
+      <div class="text-start card-item">
+        <h2 class="fw-bold text-dark mb-5">oo에 가치를 부여합니다.</h2>
+        <p class="text-muted">여러분의 소중한 작품을 기다립니다.</p>
+        <p class="text-muted fw-semibold">
+          출품문의: 010-1238-5489 qwer@naver.com
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="container category-container">
+    <h1 class="category-title">Bidly's PICK</h1>
+    <p class="category-subtitle">Bidly에서 추천하는 주목할 만한 경매</p>
+  </div>
+  <div class="container text-end all-view">
+    <a th:href="@{/user/itemlist}">전체보기<i class="bi bi-plus-lg"></i></a>
+  </div>
+  <div class="row container justify-content-between ms-auto me-auto mb-5">
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/021.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/022.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/023.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/024.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-6 col-sm-12">
+      <div class="card" style="width: 14rem">
+        <a href="#"><img th:src="@{/images/productImage/product/025.jpg}" alt="미술품">
+          <div class="card-body p-1">
+            <h5 class="card-title">도자기그림</h5>
+            <p class="card-text pd-text mb-1">도자기인줄 알았으나 도자기그림이였음</p>
+            <p class="card-text pd-text">상품 판매자ID : askjdlkjfhj</p>
+            <p class="card-text pd-text">입찰 횟수</p>
+            <p class="card-text">입찰가 : 100000</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

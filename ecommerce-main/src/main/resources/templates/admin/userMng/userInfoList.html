@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly 회원관리리스트</title>
+<link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico"/>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"><!-- datepicker css -->
+<link rel="stylesheet" href="/css/admin_style.css"/>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/lib/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> <!-- datepicker js -->
+
+<script src="/js/admin_main.js"></script>
+</head>
+<body>
+    <!-- 관리자 공통 header -->
+    <div th:replace="~{/include/admin-header :: admin-header}"></div>
+
+    <div class="admin-container">
+        <h4 th:text="${menuName == 'userInfoList'} ? '회원관리 리스트'"></h4>
+        <div class="searchArea mb-2">
+            <form name="userSearchForm" id="userSearchForm" method="post" action="/admin/usermng/userinfolist">
+                <input type="hidden" id="offset" name="offset" th:value="${searchDTO.offset}"/>
+                <input type="hidden" id="currentPage" name="currentPage" th:value="${searchDTO.currentPage}"/>
+                <input type="hidden" id="totalPages" name="totalPages" th:value="${totalPages}"/>
+                <input type="hidden" id="totalCount" name="totalCount" th:value="${totalCount}"/>
+                <input type="hidden" id="excelName" name="excelName" value=""/>
+                <input type="hidden" id="header" name="header" value=""/>
+
+                <table class="mb-4">
+                    <colgroup>
+                        <col width="15%"/>
+                        <col />
+                    </colgroup>
+                    <tr>
+                        <th>회원여부</th>
+                        <td>
+                            <input type="radio" id="userYn" name="searchUserYn" value="" th:checked="${searchDTO.searchUserYn == null or searchDTO.searchUserYn == '' }"> <label for="userYn" class="form-check-label">전체</label>
+                            <input type="radio" id="userYn_1" name="searchUserYn" value="Y" th:checked="${searchDTO.searchUserYn == 'Y'}"> <label for="userYn_1" class="form-check-label">회원</label>
+                            <input type="radio" id="userYn_2" name="searchUserYn" value="N" th:checked="${searchDTO.searchUserYn == 'N'}"> <label for="userYn_2" class="form-check-label">비회원</label>
+                        </td>
+                        <th>회원유형</th>
+                        <td>
+                            <input type="radio" id="userRole" name="searchUserRole" value="" th:checked="${searchDTO.searchUserRole == null or searchDTO.searchUserRole == '' }"> <label for="userRole" class="form-check-label">전체</label>
+                            <input type="radio" id="userRole_1" name="searchUserRole" value="ADMIN" th:checked="${searchDTO.searchUserRole == 'ADMIN'}"> <label for="userRole_1" class="form-check-label">관리자</label>
+                            <input type="radio" id="userRole_2" name="searchUserRole" value="USER" th:checked="${searchDTO.searchUserRole == 'USER'}"> <label for="userRole_2" class="form-check-label">일반회원</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>검색어</th>
+                        <td colspan="3">
+                            <select id="searchKey" name="searchKey" class="form-select">
+                                <option value="" th:selected="${searchDTO.searchKey == null or searchDTO.searchKey == ''}">전체</option>
+                                <option value="userId" th:selected="${searchDTO.searchKey == 'userId'}">아이디</option>
+                                <option value="userName" th:selected="${searchDTO.searchKey == 'userName'}">이름</option>
+                                <option value="userEmail" th:selected="${searchDTO.searchKey == 'userEmail'}">이메일</option>
+                                <option value="userTel" th:selected="${searchDTO.searchKey == 'userTel'}">전화번호</option>
+                            </select>
+                            <input type="text" id="searchWord" name="searchWord" class="form-control wordInput" th:value="${searchDTO.searchWord}"/>
+                            <button type="submit" class="btn btn-primary" th:onclick="searchUser();">검색</button>
+                            <button type="button" class="btn btn-danger" th:onclick="searchUserReset();">초기화</button>
+                        </td>
+                    </tr>
+                </table>
+                <div class="d-grid gap-2 d-md-flex justify-content-between">
+                    <div>
+                        <span class="totalCount">전체게시글 : <b th:text="${totalCount}"></b></span>
+                        <span>
+                            <select id="pageSize" name="pageSize" class="form-select ms-3" th:onchange="searchUser();">
+                                <option value="10" th:selected="${searchDTO.pageSize == 10}">10개</option>
+                                <option value="20" th:selected="${searchDTO.pageSize == 20}">20개</option>
+                                <option value="30" th:selected="${searchDTO.pageSize == 30}">30개</option>
+                            </select>
+                        </span>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary" onclick="excelDownload('userSearchForm', 'userInfoList');">엑셀 다운로드</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="excelList" class="userInfoList">
+            <table class="mb-4">
+                <colgroup>
+                    <col width="5%"><!-- 체크박스 -->
+                    <col width="7%"><!-- NO -->
+                    <col width="7%"><!-- 이름 -->
+                    <col width="10%"><!-- 아이디 -->
+                    <col width="10%"><!-- 이메일 -->
+                    <col width="10%"><!-- 생년월일 -->
+                    <col width="15%"><!-- 기본배송지 -->
+                    <col width="10%"><!-- 연락처 -->
+                    <col width="5%"><!-- 회원여부 -->
+                    <col width="5%"><!-- 회원구분 -->
+                    <col width="10%"><!-- 최근접속일 -->
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th><input type="checkbox" id="allCheck" name="allCheck" th:onclick="allSecelted();" /></th>
+                        <th>No</th>
+                        <th>이름</th>
+                        <th>아이디</th>
+                        <th>이메일</th>
+                        <th>생년월일</th>
+                        <th>기본배송지</th>
+                        <th>연락처</th>
+                        <th>회원여부</th>
+                        <th>회원구분</th>
+                        <th>최근접속일시</th>
+                    </tr>
+                    <tr th:if="${userInfoList != null and totalCount > 0}" th:each="data, state : ${userInfoList}">
+                        <td><input type="checkbox" id="allCheck_1" name="allCheck" /></td>
+                        <td th:text="${data.rnum}"></td>
+                        <td th:text="${data.userName}"></td>
+                        <!-- 타임리프 a태그를 &로 연결해서 넘기면 문자가 깨질 수 있음
+                            &amp;로 연결하거나 아래와 같은 방법으로 연결해야함 -->
+                        <td><a th:href="@{/admin/usermng/useredit/{id}(id=${data.id}
+                                , searchKey=${searchDTO.searchKey}
+                                , searchWord=${searchDTO.searchWord}
+                                , searchUserYn=${searchDTO.searchUserYn}
+                                , searchUserRole=${searchDTO.searchUserRole}
+                                , currentPage=${searchDTO.currentPage}
+                                , offset=${searchDTO.offset}
+                                , pageSize=${searchDTO.pageSize})}" th:text="${data.userId}"></a></td>
+                        <td th:text="${data.userEmail}"></td>
+                        <td th:text="${data['userBirth']}"></td>
+                        <td th:text="${data['address']}"></td>
+                        <td th:text="${data['userTel']}"></td>
+                        <td th:text="${data['userYn']}"></td>
+                        <td th:text="${data['userRole']}"></td>
+                        <td th:text="${data['loginDtm']}"></td>
+                    </tr>
+                    <tr th:if="${totalCount == 0}">
+                        <td colspan="11">데이터가 없습니다.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 리스트가 있는 경우만 pagination 노출 -->
+            <th:block th:if="${totalCount > 0}">
+                 <div th:replace="~{/include/admin-paging :: admin-paging}"></div>
+            </th:block>
+
+        </div>
+
+    </div>
+    
+</body>
+</html>

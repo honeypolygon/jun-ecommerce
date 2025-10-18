@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.FileMapper">
+    <insert id="insertPopupFile" parameterType="attachFileDTO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO attach_file
+        (id, fileName, filePath, fileSize, fileWidth
+        , fileHeight, fileExt, fileType)
+        VALUES
+        (#{id}, #{fileName}, #{filePath}, #{fileSize}, #{fileWidth}
+        , #{fileHeight}, #{fileExt}, #{fileType})
+    </insert>
+
+    <select id="selectOldFilePath" parameterType="int" resultType="String">
+      SELECT filePath
+      FROM attach_file
+      WHERE id = #{attachId}
+    </select>
+
+    <update id="updatetPopupFile" parameterType="attachFileDTO">
+      UPDATE attach_file
+      SET
+        fileName = #{fileName}
+        , filePath = #{filePath}
+        , fileSize = #{fileWidth}
+        , fileHeight = #{fileHeight}
+        , fileExt = #{fileExt}
+        , fileType = #{fileType}
+      WHERE id = #{id}
+    </update>
+
+    <delete id="deleteAttachFile" parameterType="int">
+      DELETE FROM attach_file
+      WHERE 1=1
+        AND id = #{attachId}
+    </delete>
+
+  </mapper>

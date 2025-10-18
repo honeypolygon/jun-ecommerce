@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ecommerce.project.mappers.user.BidMapper">
+
+  <!-- 입찰 정보 저장 -->
+  <insert id="insertBid" parameterType="com.ecommerce.project.dto.BidDTO">
+    INSERT INTO bid (productSeq, userId, bidPrice, commPrice,totalPrice, bidDtm, bidUserIp)
+    VALUES (#{productSeq}, #{userId}, #{bidPrice}, #{commPrice}, #{totalPrice}, NOW(), #{bidUserIp})
+</insert>
+
+<select id="selectBidsByProductSeq" parameterType="long" resultType="com.ecommerce.project.dto.BidDTO">
+    SELECT * FROM bid WHERE productSeq = #{productSeq} ORDER BY bidDtm DESC
+</select>
+
+<select id="countBidsByProductSeq" parameterType="long" resultType="int">
+  SELECT COUNT(*) FROM bid WHERE productSeq = #{productSeq}
+</select>
+
+<select id="selectHighestBidByProductSeq" parameterType="long" resultType="com.ecommerce.project.dto.BidDTO">
+  SELECT userId, bidPrice
+  FROM bid
+  WHERE productSeq = #{productSeq}
+  ORDER BY bidPrice DESC, bidDtm ASC
+  LIMIT 1
+</select>
+
+<select id="joinBidUserByProductSeq" parameterType="long" resultType="com.ecommerce.project.dto.BidDTO">
+SELECT 
+  u.id AS id,
+  u.userId,
+  u.userName,
+  b.id AS bidId,
+  b.bidPrice,
+  b.bidDtm,
+  b.bidUserIp
+  FROM bid b
+  INNER JOIN user u ON b.userId = u.id
+  WHERE b.productSeq = #{productSeq}
+  ORDER BY b.bidDtm DESC
+</select>
+
+<select id="selectHighestBidPrice" resultType="int">
+    SELECT MAX(bidPrice) FROM bid WHERE productSeq = #{itemId}
+</select>
+
+</mapper>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bidly</title>
+  <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css">
+  <link rel="stylesheet" href="../../css/item_page.css">
+  <link rel="stylesheet" href="/css/user_style.css" />
+
+  <script src="../../lib/jquery/jquery.min.js"></script>
+  <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+  <script src="../../js/itempage.js"></script>
+</head>
+
+<body>
+  <div th:replace="include/user-header::user-header"></div>
+
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><i class="ri-home-4-fill home-icon"></i></li>
+        <li class="breadcrumb-item categoryPath"><a href="#"></a></li>
+      </ol>
+    </nav>
+
+    <!-- Title -->
+    <h3 class="title"></h3>
+
+    <div class="row productBox">
+      <!-- Image Section -->
+      <div class="col-md-6 imagebox">
+        <div class="slide">
+          <ul class="slide-images"></ul>
+        </div>
+        <div class="subImage-wrapper"></div>
+      </div>
+
+      <!-- Info Section -->
+      <div class="col-md-6 innerbid ">
+        <div class="currentPrice">현재가<span></span></div>
+        <div class="bidbox">
+          <table class="table table-sm">
+            <tr class="bidtimeTr">
+              <th>남은시간</th>
+              <td><span id="endTimeCountdown" class="bidtime"></span></td>
+            </tr>
+            <tr>
+              <th>경매번호</th>
+              <td class="auction-number"></td>
+            </tr>
+            <tr>
+              <th>입찰기록</th>
+              <td><span class="bid-number"></span>회 <span><a href="#" id=openBidHistoryBtn>[기록보기]</a></span></td>
+            </tr>
+            <tr>
+              <th>입찰단위</th>
+              <td><span class="bid-money"></span></td>
+            </tr>
+            <tr class="hopePrice-line">
+              <th>희망 입찰가</th>
+              <td>
+                <span class="decrease" type="button"><i class="ri-subtract-line"></i></span>
+                <input class="hopePrice">
+                <span class="increase" type="button"><i class="ri-add-line"></i></span>
+              </td>
+            </tr>
+            <tr>
+              <th>예상 구매가</th>
+              <td><span class="totalPrice"></span>원(<span class="display-hope-price"></span>원 + 구매수수료 <span
+                  class="commPrice"></span>원)</td>
+            </tr>
+          </table>
+
+
+
+          <div>
+            <button type="button" class="bid" id="bidBtn">입찰하기</button>
+            <button type="button" class="deliInfo" id="deliInfo">배송정보</button>
+            <button type="button" class="wishlist-btn"><i class="ri-heart-fill"></i>관심물품</button>
+          </div>
+        </div>
+      </div>
+      <div class="questNav" id="pdInfo">
+        <a href="#pdInfo">
+          <div class="question">상품정보</div>
+        </a>
+        <a href="#questNav">
+          <div class="question subQuesion">물품문의</div>
+        </a>
+        <a href="#exchaneNav">
+          <div class="recipt subQuesion">반품/영수증</div>
+        </a>
+        <div class="blank"></div>
+      </div>
+    </div>
+
+
+
+    <!-- 상품 설명 -->
+    <div class="mt-4">
+      <div class="product-description"></div>
+    </div>
+
+    <!-- 상세 이미지 -->
+    <div class="pdImageBox">
+
+    </div>
+
+    <!--  물품문의  -->
+    <div id="questNav">
+      <div class="questNav">
+        <a href="#pdInfo">
+          <div class="question subQuesion">상품정보</div>
+        </a>
+        <a href="#questNav">
+          <div class="question">물품문의</div>
+        </a>
+        <a href="#exchaneNav">
+          <div class="recipt">반품/영수증</div>
+        </a>
+        <div class="blank"></div>
+      </div>
+      <div class="tableBox">
+        <table>
+          <thead>
+            <tr>
+              <td class="col-1">번호</td>
+              <td class="col-1">질문구분</td>
+              <td class="col-4">제목</td>
+              <td class="col-2">등록자</td>
+              <td class="col-2">등록일</td>
+            </tr>
+          </thead>
+          <tbody class="inquiry-list-body">
+            <!-- JS로 목록 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-question" type="button">문의하기<i class="ri-quill-pen-line pen"></i></button>
+    </div>
+
+    <!-- 반품/교환 정보 -->
+    <div id="exchaneNav">
+      <div class="questNav">
+        <a href="#pdInfo">
+          <div class="question subQuesion">상품정보</div>
+        </a>
+        <a href="#questNav">
+          <div class="question subQuesion">물품문의</div>
+        </a>
+        <a href="#exchaneNav">
+          <div class="recipt subRecipt">반품/영수증</div>
+        </a>
+        <div class="blank"></div>
+      </div>
+
+      <div class="explainBox mt-5">
+        <div><i class="ri-checkbox-circle-fill checkIcon"></i>반품시 주의사항</div>
+        <p>아래 각호의 경우에는 반품이 되지 않습니다.</p>
+        <ul>
+          <li>소비자의 책임 있는 사유로 상품 등이 멸실 / 훼손된 경우(단지 확인을 위한 포장 훼손 제외) </li>
+          <li>소비자의 사용 / 소비에 의해 상품 등의 가치가 현저히 감소한 경우</li>
+          <li>시간의 경과에 의해 재판매가 곤란할 정도로 상품 등의 가치가 현저히 감소한 경우</li>
+          <li>복제가 가능한 상품 등의 포장을 훼손한 경우</li>
+          <li>판매 / 생산방식의 특성상, 반품 시 판매자에게 회복할 수 없는 손해가 발생하는 경우(주문접수 후 개별생산, 맞춤 제작 등)</li>
+        </ul>
+        <div><i class="ri-checkbox-circle-fill checkIcon"></i>파손물품 반품시 주의사항</div>
+        <ul>
+          <li>물품 수령시 택배기사와 함께 물품의 파손여부를 확인하신 후,</li>
+          <li>반품 신청시 파손이미지를 등록해 주시면 안전하고 신속하게 환불처리를 해드리고 있습니다.</li>
+        </ul>
+        <div><i class="ri-checkbox-circle-fill checkIcon"></i>영수증발행 : 온라인현금영수증(소득공제용 / 지출증빙용)</div>
+        <div><i class="ri-checkbox-circle-fill checkIcon"></i>영수증신청 : 수령확인시에 개인소득공제용 또는 사업자회원님의 지출증빙용(세금계산서대체)으로 신청하실 수
+          있습니다.</div>
+
+      </div>
+
+      <!-- 구매 절차 안내 -->
+      <div class="mt-4 pathImage">
+        <img src="/images/productImage/bidpath.png" alt="구매경로">
+      </div>
+
+      <div class="sellerInfo">
+        <div class="sellerTitle">
+          <div class="bookmark"><i class="ri-bookmark-2-line"></i></div>
+          <div class="sellerTitleText">판매자 정보</div>
+        </div>
+        <div class="firstExplain">(주)비들리에 등록된 상품과 상품내용은 개별 판매자가 등록한 것으로서, (주)비들리는 중개시스템만 제공하며 해당 등록내용에 대하여 일체의 책임을 지지
+          않습니다.
+          판매자가 아닌 사업자회원이 아닌 개인회원의 경우 판매자 정보는 [비들리 결제처리] 이후 판매자의 연락처 등을 구매한 소비자에게 즉시 제공하게 됩니다.</div>
+        <div class="secondExplain">
+          비들리는 구매안전서비스를 적용하고 있습니다.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!--입찰기록 모달창-->
+  <div id="bidHistoryModal" class="modal">
+    <div class="bidHistoryModal-content">
+      <div>입찰기록내역<span class="close-btn">&times;</span></div>
+      <table class="bidHistory">
+        <thead>
+          <tr>
+            <th>입찰일시</th>
+            <th>입찰자</th>
+            <th>입찰금액</th>
+            <th>접속 IP</th>
+          </tr>
+        </thead>
+        <tbody id="bidHistoryTable">
+        </tbody>
+      </table>
+
+      <ul id="bidPagination" class="pagination"></ul>
+    </div>
+  </div>
+
+  <!-- 입찰하기 모달  -->
+  <div id="bidModal" class="modal">
+    <div class="bidmodal-content">
+      <div class="bidModalTitle">입찰하기<span class="close-btn">&times;</span></div>
+      <div><span>입찰 실수 및 허위 입찰</span>은 사고건으로 이어질 수 있으며, <span>사고건(미입금, 구매취소, 반품 실책 등)2건</span> 이상 누적 시 사이트 이용 제한 및
+        사고수수료가 발생할 수 있습니다. 따라서 물품의 이미지 및 설명을 자세히 확인하시어 신중한 입찰 부탁드립니다.
+      </div>
+      <div class="bidModalHopePrice">입찰 희망 금액:<span></span></div>
+      <div class="bidModalButton">
+        <button type="button" class="bidbtn">신중하게 입찰하기</button>
+        <button type="button" class="cancelbtn">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 배송정보 모달  -->
+  <div id="deliveryModal" class="modal">
+    <div class="modal-content">
+      <div>배송 정보<span class="close-btn">&times;</span></div>
+      <table class="delimodal">
+        <tbody>
+          <tr>
+            <th>배송지역</th>
+            <td>전국(제주권 및 도서산간 지역은 배송비가 추가될 수 있습니다.)</td>
+          </tr>
+          <tr>
+            <th>배송방법</th>
+            <td id="deliveryMethod"></td>
+          </tr>
+          <tr>
+            <th>배송비용</th>
+            <td>[착불4,500원]</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 문의하기 모달  -->
+  <div id="questionModal" class="modal">
+    <div class="modal-content">
+      <div style="margin: 0;">물품 문의하기<span class="close-btn">&times;</span></div>
+      <div class="title"
+        style="background-color: #fff;color: #222; border-style: none; margin-bottom: -10px; margin-top: 10px; "></div>
+      <table class="questModal">
+        <tbody>
+          <tr>
+            <th>물품번호</th>
+            <td id="auctionNumber-modal"></td>
+          </tr>
+          <tr>
+            <th>문의유형</th>
+            <td>
+              <label><input type="radio" name="inquiryType" value="product" checked> 상품</label>
+              <label><input type="radio" name="inquiryType" value="delivery"> 배송</label>
+              <label><input type="radio" name="inquiryType" value="etc"> 기타</label>
+            </td>
+          </tr>
+          <tr>
+            <th>문의형식</th>
+            <td>
+              <label><input type="radio" name="inquiryForm" value="public"> 공개</label>
+              <label><input type="radio" name="inquiryForm" value="private" checked> 비공개</label>
+            </td>
+          </tr>
+          <tr>
+            <th>제목</th>
+            <td><input type="text" placeholder="제목을 입력하세요" style="width: 100%; height: 34px; padding: 8px;"></td>
+          </tr>
+          <tr>
+            <th>작성자</th>
+            <td class="modal-userid">guest</td>
+          </tr>
+          <tr>
+            <th>내용</th>
+            <td><textarea style="width: 100%; height: 100px; padding: 8px;"
+                placeholder="개인정보(연락처,이메일 등) 기재, 가격흥정, 판매방해, 기타 불공정거래 유도 또는 상대방의 인격을 침해하는 문구를 사용하실 경우 비들리 방침에 의해 신용도 반영이 이루어 질 수 있습니다."></textarea>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="question-btn">
+        <button type="button" class="question-btn1">등록</button>
+        <button type="button" class="question-btn2">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="include/user-footer::user-footer"></div>
+</body>
+
+</html>

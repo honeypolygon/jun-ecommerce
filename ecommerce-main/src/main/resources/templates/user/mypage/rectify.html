@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마이페이지</title>
+
+    <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/user_style.css" />
+    <link rel="stylesheet" href="/css/user-mypage.css" />
+
+    <script src="../../lib/jquery/jquery.min.js"></script>
+    <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/js/user_rectify.js"></script>
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body>
+    <!--header-->
+    <div th:replace="include/user-header::user-header"></div>
+
+    <div class="wrapper">
+        <!-- aside -->
+        <aside class="aside" th:replace="include/user-mypage::user-mypage"></aside>
+
+        <!-- main content -->
+        <main class="content container mt-4">
+            <h1>개인정보수정</h1>
+
+            <!-- 1단계: 본인 확인 -->
+            <div id="auth-check">
+                <p>개인정보수정 전 본인 확인이 필요합니다.</p>
+                <div class="mb-3">
+                    <label for="userId">아이디</label>
+                    <input type="text" id="loginUserId" name="userId" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label for="userPass">비밀번호</label>
+                    <input type="password" id="userPass" name="userPass" class="form-control">
+                </div>
+                <button class="btn btn-primary" id="checkAuthBtn">확인</button>
+                <p id="authError" class="text-danger mt-2" style="display:none;">아이디 또는 비밀번호가 일치하지 않습니다.</p>
+            </div>
+
+            <!-- 2단계: 개인정보수정 -->
+            <div id="info-edit" style="display: none;">
+                
+                <input type="hidden" id="id" name="id">
+
+                <div class="mb-3">
+                    <label for="userName">이름</label>
+                    <input type="text" id="userName" name="userName" class="form-control" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label>생년월일</label>
+                    <input type="text" id="userBirth" name="userBirth" autocomplete="bday" class="form-control" readonly/>
+                </div>
+
+                <div class="mb-3">
+                    <label for="userId">아이디</label>
+                    <input type="text" id="displayUserId" name="userId" class="form-control" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label>휴대폰</label>
+                    <div class="d-flex">
+                        <input type="text" id="phone2a" class="form-control me-2 numberOnly" maxlength="3">
+                        <span class="mx-2">-</span>
+                        <input type="text" id="phone2b" class="form-control me-2 numberOnly" maxlength="4">
+                        <span class="mx-2">-</span>
+                        <input type="text" id="phone2c" class="form-control numberOnly" maxlength="4">
+
+                        <input type="hidden" id="userTel" name="userTel" value="" autocomplete="tel"/>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label>이메일</label>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input type="text" id="emaila" class="form-control w-25" aria-label="이메일 아이디">
+                        <span>@</span>
+                        <!-- <input type="text" id="emailb" class="form-control w-25" readonly aria-label="이메일 도메인"> -->
+                        <input type="text" id="emailb" class="form-control w-25" aria-label="이메일 도메인">
+                        <select id="emailc" class="form-control w-25" aria-label="이메일 도메인 선택">
+                            <option value="none">선택</option>
+                            <option value="naver.com">naver.com</option>
+                            <option value="nate.com">nate.com</option>
+                            <option value="dreamwiz.com">dreamwiz.com</option>
+                            <option value="yahoo.co.kr">yahoo.co.kr</option>
+                            <option value="empal.com">empal.com</option>
+                            <option value="unitel.co.kr">unitel.co.kr</option>
+                            <option value="gmail.com">gmail.com</option>
+                            <option value="korea.com">korea.com</option>
+                            <option value="chol.com">chol.com</option>
+                            <option value="paran.com">paran.com</option>
+                            <option value="freechal.com">freechal.com</option>
+                            <option value="hanmail.net">hanmail.net</option>
+                            <option value="daum.net">daum.net</option>
+                            <option value="hotmail.com">hotmail.com</option>
+                            <option value="">직접입력</option>
+                        </select>
+
+                        <input type="hidden" id="userEmail" name="userEmail" value="" autocomplete="email" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label>주소</label>
+                    <div class="d-flex gap-2 mb-2">
+                        <input type="text" id="zipCode" class="form-control w-25" readonly autocomplete="street-address">
+                        <button type="button" id="btnJusoPop" class="btn btn-secondary">주소 검색</button>
+                    </div>
+                    <input type="text" id="address" class="form-control mb-2" readonly autocomplete="street-address" aria-label="기본주소">
+                    <input type="text" id="extraAddress" class="form-control mb-2" readonly autocomplete="street-address" aria-label="참고주소">
+                    <input type="text" id="detailAddress" class="form-control" autocomplete="street-address" aria-label="상세주소">
+                </div>
+
+                <!-- 주소 검색 모달 창 -->
+                <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="myModalLabel">주소 검색</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <!-- 우편번호 검색 결과를 표시할 영역 -->
+                                <div id="postcode_search_result" style="width:100%;height:400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="receiveYn">
+                    <label class="form-check-label" for="receiveYn">[선택] 홍보 및 마케팅 목적의 정보 수신 동의</label>
+                    <div class="small text-muted">*거래와 관련된 정보는 수신거부와 상관없이 발신됩니다.</div>
+                </div>
+
+                <button class="btn btn-success" id="updateBtn">수정 완료</button>
+            </div>
+        </main>
+    </div>
+
+    <!--footer-->
+    <div th:replace="include/user-footer::user-footer"></div>
+
+</body>
+</html>

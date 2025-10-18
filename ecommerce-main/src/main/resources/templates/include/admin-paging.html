@@ -1,0 +1,24 @@
+
+<th:block th:fragment="admin-paging">
+
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center" th:with="start=${((searchDTO.currentPage - 1)/searchDTO.maxPage_10) * searchDTO.maxPage_10 + 1}, end=${(totalPages == 0) ? 1 : (start + (searchDTO.maxPage_10 - 1)) < totalPages ? (start + (searchDTO.maxPage_10 - 1)) : totalPages }">
+            <li class="page-item">
+                <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == 1} ? 'disabled'" th:onclick="goListPageChange(1, [[${menuName}]]);" tabindex="-1"><i class="ri-arrow-left-double-line"></i></a>
+            </li>
+            <li class="page-item">
+                <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == 1} ? 'disabled'" th:onclick="goListPageChange([[${searchDTO.currentPage - 1}]], [[${menuName}]]);"><i class="ri-arrow-left-s-line"></i></a>
+            </li>
+            <th:block th:each="pageNum : ${#numbers.sequence(start, end)}">
+                <li class="page-item"><a href="#" class="page-link" th:if="${pageNum != searchDTO.currentPage}"  th:onclick="goListPageChange([[${pageNum}]], [[${menuName}]])">[[${pageNum}]]</a></li>
+                <li class="page-item"><a href="#" class="page-link active" th:if="${pageNum == searchDTO.currentPage}"  th:text="${pageNum}"></a></li>
+            </th:block>
+            <li class="page-item">
+                <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == totalPages} ? 'disabled'" th:onclick="goListPageChange([[${searchDTO.currentPage + 1}]], [[${menuName}]]);"><i class="ri-arrow-right-s-line"></i></a>
+            </li>
+            <li class="page-item">
+                <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == totalPages} ? 'disabled'" th:onclick="goListPageChange([[${totalPages}]], [[${menuName}]]);"><i class="ri-arrow-right-double-line"></i></a>
+            </li>
+        </ul>
+    </nav>
+</th:block>

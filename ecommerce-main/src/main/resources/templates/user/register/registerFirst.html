@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>registerFirst</title>
+
+    <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/user_style.css" />
+    <link rel="stylesheet" href="/css/user_register_style.css" />
+
+    <script src="../../lib/jquery/jquery.min.js"></script>
+    <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="/js/user_registerF.js"></script>
+    <script src="https://developers.kakao.com/sdk/js/kakao.js"></script>
+</head>
+<body>
+
+    <!--header-->
+    <div th:replace="include/user-header::user-header"></div>
+
+    <!-- 위치 -->
+    <div class="locationTitle mobilePd">
+        <div class="containerRegi default">
+            <div class="rowRegi">
+                <i class="fa fa-home"></i> 홈 <i class="fa fa-angle-right"></i> 회원서비스 <i class="fa fa-angle-right"></i> <strong class="fcBlue">회원가입</strong>
+            </div>
+            <div class="rowRegi">
+                <h2 class="fs-md"><strong class="fcBlack">회원가입</strong></h2>
+            </div>
+        </div>
+    </div>
+    <!-- /위치 -->
+
+    <div id="subContentsWrap" class="mobilePd">
+        <div class="containerRegi">
+
+            <!-- 회원가입(1) -->
+            <form name="frmAuth" id="frmAuth" method="post" action="/user/register/registerFirst">
+                
+                <!-- 순서 -->
+                <div class="rowRegi visible-lg visible-md visible-sm">
+                    <ul class="join-stop clearfix">
+                        <li class="on"><span class="step">STEP01</span><span class="step-tit">약관동의 및<br>본인확인</span></li>
+                        <li><span class="step">STEP02</span><span class="step-tit">정보입력</span></li>
+                        <li><span class="step">STEP03</span><span class="step-tit">가입완료</span></li>
+                    </ul>
+                </div>
+                <!-- /순서 -->
+
+                <!-- 동의 -->
+                <h3 class="subTitle fs-md">약관동의</h3>
+
+                <div class="rowRegi">
+                    <div class="box-choice-all">
+                        <label class="checkbox-inline fs15i"><input type="checkbox" value="Y" id="AgreeBoxAll" name="agreeAll"><b>모든 약관을 확인하고 전체 동의합니다.</b></label>
+                    </div>
+                </div>
+                
+                <div class="agreeBoxBorder">
+                    <div class="agreeBox">
+                        <div class="box-agree-title">
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="mandatoryBox ckBox mr5">[필수] 온라인경매 이용약관 동의</label>
+                            <span class="agreeOpen"><i class="fa-solid fa-chevron-down fa-lg"></i></span>
+                        </div>
+                        <div class="agreeCont">
+                            <iframe width="100%" src="/tos/register_tos_1.html" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                    <div class="agreeBox">
+                        <div class="box-agree-title">
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="mandatoryBox ckBox mr5">[필수] 삶의흔적 경매 이용약관 동의</label>
+                            <span class="agreeOpen"><i class="fa-solid fa-chevron-down fa-lg"></i></span>
+                        </div>
+                        <div class="agreeCont">
+                            <iframe width="100%" src="/tos/register_tos_2.html" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                    <div class="agreeBox">
+                        <div class="box-agree-title">
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="mandatoryBox ckBox mr5">[필수] 개인정보 수집 및 이용 동의</label>
+                            <span class="agreeOpen"><i class="fa-solid fa-chevron-down fa-lg"></i><i class="bi-alarm"></i></span>
+                        </div>
+                        <div class="agreeCont">
+                            <iframe width="100%" src="/tos/register_tos_3.html" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                    <div class="agreeBox">
+                        <div class="box-agree-title">
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="mandatoryBox ckBox mr5">[필수] 만 14세 이상입니다.</label>
+                        </div>
+                    </div>
+
+                    <div class="agreeBox">
+                        <div class="box-agree-title">
+                            <label class="fwNomal"><input type="checkbox" value="Y" id="optionalBoxAll" class="ckBox mr5">[선택] 홍보 및 마케팅 목적의 정보 수신 동의</label>
+                            <span class="optionalEx"> *거래와 관련된 정보는 수신거부와 상관없이 발신됩니다.</span>
+                        </div>
+                        <!-- 
+                        <div class="box-agree-title">
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="optionalBox ckBox mr5" name="mailreceive">이메일</label>
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="optionalBox ckBox mr5" name="smsreceive">SMS</label>
+                            <label class="fwNomal"><input type="checkbox" value="Y" class="optionalBox ckBox mr5" name="appreceive">앱 푸시</label>
+                        </div> 
+                        -->
+                    </div>
+                </div>
+                <!-- /동의 -->
+
+                <!-- 서버로 넘길 값들을 저장할 숨겨진 필드 -->
+                <input type="hidden" value="N" id="privacyYn" name="privacyYn">
+                <input type="hidden" value="N" id="receiveYn" name="receiveYn">
+                <input type="hidden" value="" id="kakaoEmail" name="kakaoEmail">
+                <input type="hidden" value="" id="nickname" name="nickname">
+                <input type="hidden" value="" id="loginType" name="loginType">
+
+                <!-- 버튼 -->
+                <div class="box-email">
+                    <h4>본인 명의의 <strong>이메일인증</strong></h4>
+                    <div>
+                        <button type="button" id="emailAuth" class="btn btn-primary btn-lg text-center fs15i" data-toggle="modal" data-target="#emailAuthModal">인증하기</button>
+                    </div>
+                    <div class="text-center mt30">
+                        <button type="button" id="kakaoJoinBtn" class="btn btn-warning fs16 w240">
+                            <i class="fa-brands fa-kakao"></i> 카카오로 회원가입
+                        </button>
+                    </div>
+                </div>
+                <!-- /버튼 -->
+
+                <!-- 이메일 인증 모달창 -->
+                <div class="modal fade" id="emailAuthModal" tabindex="-1" role="dialog" aria-labelledby="emailAuthModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="emailAuthModalLabel">이메일 인증</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span>&times;</span>
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label for="modalEmailInput">이메일 주소</label>
+                                    <div class="input-group">
+                                        <input type="email" class="form-control" id="modalEmailInput" placeholder="example@domain.com">
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-secondary" id="sendEmailBtn">인증번호 보내기</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group mt-3">
+                                    <label for="modalCodeInput">인증번호</label>
+                                    <input type="text" class="form-control" id="modalCodeInput" placeholder="인증번호 입력">
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span id="timer" class="text-danger">3분 00초</span>
+                                        <button type="button" class="btn btn-success" id="verifyCodeBtn">인증 확인</button>
+                                    </div>
+                                </div>
+                                <p id="modalAuthMsg" class="mt-2"></p>
+                                <div class="text-end">
+                                    <button type="button" id="nextStepBtn" class="btn btn-primary mt-3" disabled>다음 단계로 이동</button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>   
+
+            </form>
+            <!-- /회원가입(1) -->
+
+        </div>
+    </div>
+
+    <!--footer-->
+    <div th:replace="include/user-footer::user-footer"></div>
+    <script>
+        Kakao.init('7f6d411ab7ff2ef248e24e84df8444c8');
+        console.log(Kakao.isInitialized());
+      function updateKakaoButtonState(){
+        const requiredBoxes = document.querySelectorAll(".mandatoryBox");
+        const allChecked = Array.from(requiredBoxes).every(box => box.checked);
+        const kakaoBtn = document.getElementById("kakaoJoinBtn");
+
+        if(kakaoBtn){
+            kakaoBtn.disabled = !allChecked;
+            kakaoBtn.style.opacity = allChecked ? "1" : "0.5";
+            kakaoBtn.style.pointerEvents = allChecked ? "auto" : "none";
+        }
+      }
+
+      //체크박스 상태 변경 시 처리
+      document.addEventListener("DOMContentLoaded", function(){
+          //초기상태 설정
+        updateKakaoButtonState();
+          //체크박스 상태 감지
+        document.querySelectorAll(".mandatoryBox").forEach(box => {
+            box.addEventListener("change" , updateKakaoButtonState);
+        });
+
+        const agreeAllBox = document.getElementById("AgreeBoxAll");
+        if(agreeAllBox){
+            agreeAllBox.addEventListener("change", updateKakaoButtonState);
+        }
+
+        const kakaoBtn = document.getElementById("kakaoJoinBtn");
+        if(kakaoBtn){
+            kakaoBtn.addEventListener("click" , function(){
+                Kakao.Auth.login({
+                    scope: 'profile_nickname,account_email',
+                    success: function(authObj){
+                        Kakao.API.request({
+                            url: '/v2/user/me' , 
+                            success: function(res){
+                                const kakaoEmail = res.kakao_account.email;
+                                const nickname = res.kakao_account.profile.nickname;
+
+                                $("#kakaoEmail").val(kakaoEmail);
+                                $("#nickname").val(nickname);
+                                $("#loginType").val("KAKAO");
+
+                                let frm = document.getElementById("frmAuth");
+                                frm.method = "POST";
+                                frm.action = "/user/register/registerFirst"
+                                frm.submit();
+
+                                // fetch('/auth/kakao/join', {
+                                //     method: 'POST',
+                                //     headers: {'Content-Type' : 'application/json'},
+                                //     body: JSON.stringify({
+                                //         email: kakaoEmail,
+                                //         nickname: nickname,
+                                //         kakaoId: res.id
+                                //     })
+                                // })
+                                // .then(res => res.json())
+                                // .then(data => {
+                                //     if(data.success){
+                                //         console.log(res);
+                                //         alert('카카오 인증이 완료되었습니다.');
+                                //         window.location.href = '/user/register/registerSecond';
+                                //     }else{
+                                //         alert(data.message || '카카오 가입에 실패했습니다.');
+                                //     }
+                                // });
+                            },
+                            fail: function(err){
+                                console.error("카카오 사용자 정보 요청 실패:", err);
+                                alert("카카오 사용자 정보 요청 실패");
+                            }
+                        });
+                    },
+                    fail: function(err){
+                        console.error("카카오 로그인 실패:" , err);
+                        alert("카카오 로그인에 실패했습니다.");
+                    }
+                });
+            });
+        }
+      });
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+    <title>Document</title>
+</head>
+<body>
+    <!-- 사용자 해더-->
+    <th:block th:fragment="user-header">
+        <header class="header">
+                <div class="user-header">
+                    <a th:href="@{/}" class="logo"><img th:src="@{/img/logo.png}" alt="logo"></a>
+                    
+                    <div class="search-container">
+                        <input type="search" name="search" class="head-search" placeholder="검색어를 입력하세요"/>
+                        <button type="submit" class="search-btn"><i class="ri-search-line"></i></button>
+                    </div>
+                    <div class="header-menu">
+                    <ul>
+                        <th:block th:if="${session.loginUser != null}">
+                            <div class="header-mypage">
+                                <th:block th:if="${isAdmin}">
+                                    <li>
+                                        <button type="button" class="btn btn-outline-danger"
+                                            th:onclick="|location.href='@{/admin/pdctmng/productlist}'|" style="font-size: 15px">관리자모드
+                                        </button>
+                                    </li>
+                                </th:block>
+                                <li>
+                                    <sec:authorize access="isAuthenticated()">
+                                        <span>[[${session.loginUser.userName}]]&nbsp;님</span>
+                                    </sec:authorize>
+                                </li>
+                                </li>
+                                        <li><a th:href="@{/user/logout}">로그아웃</a></li>
+                                        <!-- <li><a href="#">마이페이지</a></li> -->
+                                        <li><a th:href="@{/user/mypage/firstMypage}">마이페이지</a></li>
+                            </div>
+                        </th:block>
+                        <th:block th:unless="${session.loginUser != null}">
+                            <div class="sign-up">
+                                <li><a th:href="@{/user/login}">로그인</a></li>
+                                <li><a th:href="@{/user/register/registerFirst}">회원가입</a></li>
+                            </div>
+                        </th:block>
+                    </ul>
+                </div>
+                </div>
+        
+            <div class="nav-wrapper d-flex align-items-center justify-content-between border-top border-bottom py-3">
+                <!-- 네비게이션 -->
+                <div class="nav-menu d-flex justify-content-center flex-grow-1">
+                    <a th:href="@{/user/itemlist}" class="nav-item">데일리경매</a>
+                    <a th:href="@{/user/pastAuctions}" class="nav-item">지난 경매</a>
+                    <a th:href="@{/user/board}" class="nav-item">커뮤니티</a>
+                    <a th:href="@{/user/customer-center}" class="nav-item">고객센터</a>
+                </div>
+                <div class="nav-action ms-auto">
+                    <a th:href="@{/item/register}" class="product-submit rounded-pill px-4">＋ 물품등록</a>
+                </div>
+            </div>                  
+        </header>
+    </th:block>
+</body>
+</html>

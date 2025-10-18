@@ -1,0 +1,505 @@
+
+/*                    USER STYLE                      */
+
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css");
+@import url("https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css");
+
+/* common */
+html, body, div, span, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, cite, code, del, em, img, ins, q, small, strong, sub, sup, dl, dt, dd, ol, ul, li, fieldset, form, legend, table, caption, tbody, tfoot, thead, tr, th, td, article, aside, canvas, details, figcaption, figure, footer, header, hgroup, nav, section, summary, time, mark, audio, video, button,textarea,input,select{
+    font-family: "Noto Sans KR", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: -0.025em;
+}
+dd {
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+dt, dd {
+    line-height: 1.42857143;
+}
+
+* {
+    font-family: 'Pretendard', sans-serif;
+    box-sizing: border-box;
+}
+:root { 
+    --primary: #000;
+    --secondary: #6c757d;
+    --gray-70: #cdcdcd;
+    --gray-40: rgba(0,0,0,0.08);
+    --bg-light: #ededed;
+    --bg-dark: #222;
+    --text-light: #f8f9fa;
+    --text-dark: #212529;
+
+    /*           main color             */
+    --green: #436B6D;
+    --pink: #C2A5B8;
+    --brown: #423D1E;
+    --beige: #C2BDA5;
+    --sky: #A5C1C2;
+    --blue: #082F50;
+    /*   user footer background color   */
+    --footer--back: #222222;
+    --footer--font--dark: #767676;;
+
+
+    /** 테마컬러 셋팅 나중에...**/
+    --danger : #dc3545;
+}
+.btn-main-color {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #436B6D;
+    --bs-btn-border-color: #436B6D;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #5e9497;
+    --bs-btn-hover-border-color: #5e9497;
+    --bs-btn-focus-shadow-rgb: 49, 132, 253;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #223536;
+    --bs-btn-active-border-color: #223536;
+    --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #436B6D;
+    --bs-btn-disabled-border-color: #436B6D;
+}
+ul {
+    padding: 0;
+}
+li {
+    list-style: none;
+}
+a, a:hover {
+    text-decoration: none;
+    color: #000;
+}
+
+/*                USER HEADER START                 */
+/*                USER HEADER START                 */
+header{
+    max-width: 1200px !important;
+    width: 100% !important;
+    height: 229px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    
+    
+}
+.user-header{
+    width: 1200px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  
+ 
+}
+.logo img{
+    width: 150px !important;
+    height: 150px !important;
+}
+.search-container{
+    position: relative;
+    flex: 1;
+    margin: 0 40px; 
+}
+.head-search{
+    width: 700px;
+    height: 50px;
+    padding: 12px 40px 12px 12px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+.search-btn{
+    height: 40px;
+    position: absolute;
+    left: 92%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 4px;
+    font-size: 20px;
+    color: #436B6D;
+    cursor: pointer;
+    font-weight: bold;
+}
+.header-mypage {
+    display: flex;
+    gap: 17px;
+    font-size: 15px;
+    margin-top: 10px;
+    width: 350px;
+    justify-content: end;
+}
+.header-mypage li {
+    height: 35px;
+    padding: 10px 10px;
+    border-radius: 6px;
+}
+.header-mypage span{
+    display: flex;
+}
+.header-menu ul, .header-menu ul li {
+    margin: 0;
+    padding: 0;
+}
+.header-menu ul li {
+    display: flex;
+    align-items: center;
+}
+.sign-up {
+    display: flex;
+    gap: 30px;
+    font-size: 16px;
+    margin-top: 10px;
+    width: 350px;
+    justify-content: end;
+}
+
+.sign-up li {
+    height: 35px;
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+.nav-menu {
+    gap: 140px;
+  }
+  
+  .nav-item {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    padding: 8px 12px;
+    font-size: 18px;
+  }
+  
+  .nav-item:hover {
+    color: #436B6D;
+  }
+  
+  .nav-divider {
+    width: 1px;
+    height: 20px;
+    background-color: #ccc;
+    align-self: center;
+  }
+  
+  .nav-wrapper {
+    width: 1300px !important;
+    height: 80px;
+    margin: 0 auto;
+    position: relative;
+  }
+.product-submit{
+    margin-left: 40px;
+    text-decoration: none; 
+    border: 1px solid gray; 
+    background-color: #000;
+    color:white;
+    padding: 10px 20px; 
+    border-radius: 5px;  
+    transition: all 0.3s ease; 
+}
+a.product-submit:hover{
+    background-color: white;
+    color: #000;
+}
+
+/*                USER LOGIN START                 */
+/*                USER LOGIN START                 */
+.login{
+    max-width: 1200px;
+    width: 100%;
+    height: 500px;
+    margin: 0px auto 120px auto;
+    box-sizing: border-box;
+}
+.login-logo{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.login-logo img{
+    width: 200px;
+    height: auto;
+}
+.login-container{
+    display: flex;
+    align-items: center; 
+    flex-direction: column;
+    justify-content: center;
+}
+.login-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    gap:10px;
+}
+.login-input{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.insertId,
+.insertPass {
+    width: 250px;
+    height: 40px;
+    padding: 10px;
+}
+.insertId::placeholder{
+    padding-left: 10px;
+}
+.insertPass::placeholder{
+    padding-left: 10px;
+}
+.login-btn{
+    display: flex;
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 10px;            
+    text-align: center;
+    justify-content: center;
+    
+}
+.id-check{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.check-input{
+    margin-right: 5px;
+}
+.check-label{
+    font-size: 16px;
+}
+.login-find {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    width: 100%;
+    font-size: 16px;
+}
+.login-find button{
+    font-size: 16px;
+}
+#find-result-message {
+    text-align: center; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%; 
+}
+.btn-custom {
+    background-color: #436B6D;
+    border: none;
+}
+.btn-custom:hover {
+    background-color: #A5C1C2 /* hover 효과 */
+}
+
+/*                FIND LOGIN START                 */
+/*                FIND LOGIN START                 */
+.findlogin-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* 수평 중앙 정렬 */
+    justify-content: center; /* 수직 중앙 정렬 */
+    min-height: 60vh; /* 화면 중앙 위치 조정용 */
+}
+.nav-link{
+    border-bottom: none;
+}
+.findlogin-label{
+    text-align: center;
+}
+.email{
+    width: 250px;
+}
+/*                USER FOOTER START                */
+/*                USER FOOTER START                */
+.footer {
+    padding: 40px 0;
+    background-color: var(--footer--back);
+    color: #FAFAFA;
+}
+.footer_inner {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 auto;
+}
+/*     footer left start    */
+.footer_left {
+    max-width: 813px;
+}
+.main-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 156px;
+    height: 60px;
+}
+.main-logo img {
+    display: block;
+    width: 136px;
+}
+.footer-info__list {
+    display: flex;
+    column-gap: 21px;
+    margin-top: 20px;
+}
+.footer-info__list>li {
+    position: relative;
+}
+.footer-info__list a {
+    font-size: 14px;
+    line-height: 40px;
+    color: var(--footer--font--dark);
+}
+.footer-info__list>li::after {
+    content: "";
+    display: block;
+    position: absolute;
+    right: -11px;
+    top: 50%;
+    width: 1px;
+    height: 12px;
+    background-color: var(--footer--font--dark);
+    transform: translateY(-50%);
+}
+.footer-info__list>li:last-child::after{
+    display: none;
+}
+.footer-info__list a.privacy {
+    font-weight: 500;
+    color: #FAFAFA;
+}
+.company-info__wrap {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+.company-info__row{
+    display: flex;
+    column-gap: 21px;
+}
+.company-info__row>dl{
+    display: flex;
+    position: relative;
+    margin-bottom: 0;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-top: 4px;
+}
+.company-info__row>dl::after{
+    content: "";
+    display: block;
+    position: absolute;
+    right: -11px;
+    top: 50%;
+    width: 1px;
+    height: 12px;
+    background-color: #FAFAFA;
+    transform: translateY(-50%);
+}
+.company-info__row>dl:last-child::after{
+    display: none;
+}
+.company-info__row:first-child>dl{
+    font-size: 16px;
+    line-height: 2;
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+.company-info__row .mo-br{
+    display: none;
+}
+.copyright__wrap {
+    color: var(--footer--font--dark);
+}
+.copyright__wrap>.copyright-info {
+    font-size: 13px;
+    line-height: 20px;
+}
+.copyright__wrap>.copyright {
+    font-size: 12px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+/*     footer left end    */
+
+/*     footer right start    */
+.footer_right {
+    text-align: right;
+}
+.footer-sns__list {
+    display: flex;
+    justify-content: right;
+    column-gap: 20px;
+    margin-bottom: 20px;
+}
+.footer-sns__list.mo-show {
+    display: none;
+}
+.footer-sns__list a {
+    display: block;
+    width: 40px;
+    height: 40px;
+    color: #fff;
+    font-size: 30px;
+}
+.footer-cs__title {
+    margin-bottom: 20px;
+    font-size: 24px;
+    line-height: 40px;
+    font-weight: 500;
+}
+.footer-cs__title > a {
+    color: #fff;
+}
+.cs-info__text {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--footer--font--dark );
+}
+.mo-show {
+    display: none;
+}
+.cs-info__list>li {
+    font-size: 16px;
+    line-height: 2;
+}
+/*     footer right end    */
+
+/*                USER FOOTER END                */
+
+/*                이용약관 START                */
+.locationTitle {
+    font-size: 13px;
+    color: #555;
+    margin: 30px 0 50px 0;
+}
+.locationTitle h2 {
+    margin-top: 20px;
+}
+.agreeDiv, .privacyDiv {
+    border: 1px solid #e0e0e0;
+    height: 600px;
+}
+.boxAgree, .boxPrivacy{
+    padding: 20px 50px !important;
+    overflow-y: auto;
+}
+.guide-wrap, .containerinfo {
+    font-size: 14px;
+    height: 530px;
+}
+/*                이용약관 END                */

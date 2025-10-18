@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.SettingMapper">
+    <select id="selectCompanyInfo" resultType="companyDTO">
+      SELECT * FROM company
+    </select>
+    
+    <update id="updateCompanyInfo" parameterType="companyDTO">
+      UPDATE company
+      SET 
+        siteName = #{siteName}
+        , siteUrl = #{siteUrl}
+        , bzmnName = #{bzmnName}
+        , bzmnNum = #{bzmnNum}
+        , rprsvName = #{rprsvName}
+        , marketingCode = #{marketingCode}
+        , email = #{email}
+        , tel = #{tel}
+        , faxTel = #{faxTel}
+        , dailyTel = #{dailyTel}
+        , dailyServiceTime = #{dailyServiceTime}
+        , pastTel = #{pastTel}
+        , pastServiceTime = #{pastServiceTime}
+        , address = #{address}
+      WHERE id = 1
+    </update>
+
+    <insert id="insertPopupInfo" parameterType="popupDTO"  useGeneratedKeys="true" keyProperty="attachId">
+        INSERT INTO popup (
+            popName, width, height, `left`, `top`
+            , attachId, linkUrl, useYn, scrollYn, blankYn
+            , oneDayYn, closeYn, startDtm, endDtm
+        ) VALUES (
+            #{popName}, #{width}, #{height}, #{left}, #{top}
+            , #{attachId}, #{linkUrl}, #{useYn}, #{scrollYn}, #{blankYn}
+            , #{oneDayYn}, #{closeYn}, #{startDtm}, #{endDtm}
+        )
+    </insert>
+
+    <select id="selectAttachId" resultType="int">
+      SELECT IFNULL(MAX(id), 0) FROM attach_file
+    </select>
+
+    <select id="selectPopupList" resultType="hashmap">
+      SELECT
+        FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum
+        , p.id, p.popName, p.attachId, p.width, p.height
+          , p.top, p.`left`, p.linkUrl, p.scrollYn, p.oneDayYn
+          , p.closeYn, p.useYn, p.blankYn, p.startDtm, p.endDtm
+          , af.id AS fileId, af.fileName, af.filePath
+      FROM popup p
+        INNER JOIN attach_file af ON p.attachId = af.id AND af.fileType = 'P'
+      , (SELECT @ROWNUM:=0) R
+    </select>
+
+    <select id="selectPopupInfo" parameterType="int" resultType="hashmap">
+      SELECT
+        p.id, p.popName, p.attachId, p.width, p.height
+        , p.top, p.`left`, p.linkUrl, p.scrollYn, p.oneDayYn
+        , p.closeYn, p.useYn, p.blankYn, p.startDtm, p.endDtm
+        , af.id AS fileId, af.fileName, af.filePath
+        , af.createDtm, af.updateDtm
+      FROM popup p
+      INNER JOIN attach_file af ON p.attachId = af.id AND af.fileType = 'P'
+      WHERE 1=1
+        AND p.id = #{id}
+    </select>
+
+    <update id="updatePopupInfo" parameterType="popupDTO">
+      UPDATE popup
+      SET
+        popName = #{popName}
+        , width = #{width}
+        , height = #{height}
+        , `left` = #{left}
+        , `top` = #{top}
+        , linkUrl = #{linkUrl}
+        , startDtm = #{startDtm}
+        , endDtm = #{endDtm}
+        , useYn = #{useYn}
+        , scrollYn = #{scrollYn}
+        , blankYn = #{blankYn}
+        , oneDayYn = #{oneDayYn}
+        , closeYn = #{closeYn}
+      WHERE 1=1
+        AND id = #{id}
+    </update>
+
+    <select id="selectAttachIdForDelete" parameterType="int" resultType="int">
+      SELECT attachId FROM popup WHERE id = #{id}
+    </select>
+
+    <delete id="deletePopupInfo" parameterType="int">
+      DELETE FROM popup WHERE id = #{id}
+    </delete>
+
+    <insert id="insertBannerInfo" parameterType="bannerDTO" useGeneratedKeys="true" keyProperty="attachId">
+      INSERT INTO banner  (attachId, linkUrl, sortOrder, useYn)
+      VALUES (#{attachId}, #{linkUrl}, #{sortOrder}, #{useYn})
+    </insert>
+
+    <select id="selectBannerList" resultType="hashmap">
+      SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, Z.*
+      FROM (
+        SELECT 
+          b.id, b.attachId, b.linkUrl, b.sortOrder, b.useYn , af.id AS fileId, af.fileName, af.filePath 
+        FROM banner b 
+        INNER JOIN attach_file af ON b.attachId = af.id AND af.fileType = 'B' 
+        ORDER BY b.sortOrder ASC
+      ) Z
+      , (SELECT @ROWNUM:=0) R
+    </select>
+
+    <update id="updateBannerInfo" parameterType="bannerDTO">
+      UPDATE banner
+      SET
+        useYn = #{useYn}
+        , sortOrder = #{sortOrder}
+        , linkUrl = #{linkUrl}
+      WHERE 1=1
+        AND id = #{id}
+    </update>
+
+    <delete id="deleteBannerInfo" parameterType="int">
+      DELETE FROM banner
+      WHERE 1=1
+        AND id = #{id}
+    </delete>
+
+  </mapper>

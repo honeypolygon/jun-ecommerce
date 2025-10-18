@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly</title>
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css"
+        integrity="sha512-kJlvECunwXftkPwyvHbclArO8wszgBGisiLeuDFwNM8ws+wKIw0sv1os3ClWZOcrEB2eRXULYUsm8OVRGJKwGA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/board.css">
+    <link rel="stylesheet" href="/css/user_style.css" />
+
+    <script src="/lib/jquery/jquery.min.js"></script>
+    <script src="/lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/js/customer-center.js"></script>
+</head>
+
+<body>
+    <div th:replace="include/user-header::user-header"></div>
+
+    <div class="container">
+        <div class="sidebar">
+            <h4>고객센터</h4>
+            <ul>
+                <li class="active"><a href="#">문의하기</a></li>
+                <li><a href="#">약관 및 정책</a></li>
+                <li><a href="#">권리침해 신고안내</a></li>
+                <li><a href="#">회사소개</a></li>
+                <li><a href="#">사업자 정보</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <h2>문의하기</h2>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="검색어를 입력하세요">
+                <button id="searchBtn">검색</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>번호</th>
+                        <th>제목</th>
+                        <th>조회</th>
+                        <th>등록일</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <ul class="paging" id="pagination"></ul>
+        </div>
+    </div>
+    <div th:replace="include/user-footer::user-footer"></div>
+</body>
+
+</html>

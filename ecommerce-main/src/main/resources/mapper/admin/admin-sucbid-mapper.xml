@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.AdminSucBidMapper">
+
+    <select id="selectSucBidList" parameterType="searchDTO" resultType="hashmap">
+        SELECT
+            FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum
+            , u.userId, u.userName
+            , i.id AS productSeq, i.category_path, i.title, i.auction_code, i.auction_start_datetime, i.auction_end_datetime
+            , b.id AS bidSeq, b.totalPrice, b.bidPrice, b.commPrice, IFNULL(b.taxPrice, 0) AS taxPrice
+            , sb.id AS sucBidSeq, sb.bidSeq, sb.sucBidDtm, sb.payTermDtm
+        FROM suc_bid AS sb
+        JOIN bid AS b ON sb.bidSeq = b.id
+        JOIN item AS i ON b.productSeq = i.id
+        JOIN user AS u ON b.userId = u.id
+        , (SELECT @ROWNUM:=0) R
+        WHERE 1=1
+        <choose>
+            <when test='searchCategory3 != null and searchCategory3 != ""'>
+              AND i.category_id = #{searchCategory3}
+            </when>
+            <when test='searchCategory2 != null and searchCategory2 != ""'>
+              AND i.category_id IN (
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId = #{searchCategory2}
+                ORDER BY id asc
+                  )
+            </when>
+            <when test='searchCategory1 != null and searchCategory1 != ""'>
+              AND category_id IN (
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId IN 
+                  (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory1}
+                  )    
+                UNION ALL
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId = #{searchCategory1}
+                ORDER BY id asc
+                  )
+            </when>
+          </choose>
+          <if test='searchStartDate != null and searchStartDate != ""'>
+            <![CDATA[
+            AND DATE_FORMAT(sb.sucBidDtm, '%Y-%m-%d') >= #{searchStartDate} 
+            ]]>
+          </if>
+          <if test='searchEndDate != null and searchEndDate != ""'>
+            <![CDATA[
+            AND DATE_FORMAT(sb.sucBidDtm, '%Y-%m-%d') <= #{searchEndDate}
+            ]]>
+          </if>
+          <if test='searchWord != null and searchWord != ""'>
+            AND (
+              UPPER(i.auction_code) LIKE CONCAT('%', #{searchWord}, '%')
+              OR UPPER(i.title) LIKE CONCAT('%', #{searchWord},'%')
+              )
+          </if>
+          LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectSucBidListCount" parameterType="searchDTO" resultType="int">
+      SELECT
+            COUNT(i.id) AS CNT
+        FROM suc_bid AS sb
+        JOIN bid AS b ON sb.bidSeq = b.id
+        JOIN item AS i ON b.productSeq = i.id
+        JOIN user AS u ON b.userId = u.id
+        , (SELECT @ROWNUM:=0) R
+        WHERE 1=1
+        <choose>
+            <when test='searchCategory3 != null and searchCategory3 != ""'>
+              AND i.category_id = #{searchCategory3}
+            </when>
+            <when test='searchCategory2 != null and searchCategory2 != ""'>
+              AND i.category_id IN (
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId = #{searchCategory2}
+                ORDER BY id asc
+                  )
+            </when>
+            <when test='searchCategory1 != null and searchCategory1 != ""'>
+              AND category_id IN (
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId IN 
+                  (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory1}
+                  )    
+                UNION ALL
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId = #{searchCategory1}
+                ORDER BY id asc
+                  )
+            </when>
+          </choose>
+          <if test='searchStartDate != null and searchStartDate != ""'>
+            <![CDATA[
+            AND DATE_FORMAT(sb.sucBidDtm, '%Y-%m-%d') >= #{searchStartDate} 
+            ]]>
+          </if>
+          <if test='searchEndDate != null and searchEndDate != ""'>
+            <![CDATA[
+            AND DATE_FORMAT(sb.sucBidDtm, '%Y-%m-%d') <= #{searchEndDate}
+            ]]>
+          </if>
+          <if test='searchWord != null and searchWord != ""'>
+            AND (
+              UPPER(i.auction_code) LIKE CONCAT('%', #{searchWord}, '%')
+              OR UPPER(i.title) LIKE CONCAT('%', #{searchWord},'%')
+              )
+          </if>
+    </select>
+
+  </mapper>

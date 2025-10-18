@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ecommerce.project.mappers.user.ImageMapper">
+
+    <insert id="insertImage" parameterType="com.ecommerce.project.entity.Image">
+        INSERT INTO project.image (
+            item_id, filename, image_url, sort_order, is_main,
+            create_dtm, update_dtm
+        ) VALUES (
+                     #{itemId}, #{filename}, #{imageUrl}, #{sortOrder}, #{isMain},
+                     #{createDtm}, #{updateDtm}
+                 )
+    </insert>
+
+    <select id="selectImagesByItemId" resultType="com.ecommerce.project.entity.Image">
+        SELECT
+            id, item_id, filename, image_url, sort_order, is_main, create_dtm, update_dtm
+        FROM project.image
+        WHERE item_id = #{itemId}
+        ORDER BY sort_order ASC
+    </select>
+
+    <!-- 대표 이미지 출력 (-Ryu)-->
+    <select id="selectMainImageByItemId" resultType="com.ecommerce.project.entity.Image">
+    SELECT
+        id, item_id, filename, image_url, sort_order, is_main, create_dtm, update_dtm
+    FROM image
+    WHERE item_id = #{itemId}
+      AND is_main = 1
+    ORDER BY sort_order ASC
+    LIMIT 1
+</select>
+
+</mapper>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly</title>
+   <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css" integrity="sha512-kJlvECunwXftkPwyvHbclArO8wszgBGisiLeuDFwNM8ws+wKIw0sv1os3ClWZOcrEB2eRXULYUsm8OVRGJKwGA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="../../css/itemlist.css">
+    <link rel="stylesheet" href="/css/user_style.css"/>
+ 
+    <script src="../../lib/jquery/jquery.min.js"></script>
+    <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="../../js/pastAuctions.js"></script>
+   
+</head>
+<body>
+    <div th:replace="include/user-header::user-header"></div>
+    
+    <div class="item-list-section">
+        <div class="section-inner">
+            <h2 class="list-main-title">지난 경매</h2>
+             <p class="list-main-sub-text">
+             <span>경매가 마감된 상품입니다.</span>
+            </p>
+            <div class="item-filter">
+                <div class="item-filter-area">
+                    <div class="item-search-box">
+                        <span>총<b class="total-itemcount"></b>개</span>
+                        <div class="item-search">
+                            <input type="text" name="searchtext" class="searchtext" placeholder="현재 카테고리에서 검색"/>
+                            <i class="ri-search-line search-icon"></i>
+                        </div>
+                    </div>
+                    <div class="item-select-box">
+                        <div class="type-btn">
+                            <button class="col-btn1 list-btn act fill" data-view="grid" ></button>
+                            <button class="col-btn2 list-btn" data-view="list"></button>
+                        </div>
+
+                        <div class="item-select">
+                            <select class="selector"  id="itemsPerPageSelector">
+                                <option value="20" selected>20개 보기</option>
+                                <option value="60" >60개 보기</option>
+                                <option value="100">100개 보기</option>
+                                <option value="160">160개 보기</option>
+                            </select>
+                            <select class="selector" id="selector">
+                                <option value="인기경매순" id="sortPopular" >인기경매순</option>
+                                <option value="높은가격순" id="sortPriceDesc"selected>높은가격순</option>
+                                <option value="낮은가격순" id="sortPriceAsc">낮은가격순</option>
+                              </select>
+                        </div>
+                    </div>
+                </div>
+            </div>          
+        </div>
+    </div>
+    <section class="mt-5" id="main">
+        <div class="container">
+          
+  
+           <div class="row pt-4" id="row">
+              <!-- json으로 받아옴 -->  
+           </div>
+        </div>
+            
+            <ul class="paging" id="pagination">
+                <li><a href="#" class="first"><i class="ri-arrow-left-double-line arrow"></i></a></li> 
+                <li><a href="#" class="prev"><i class="ri-arrow-left-s-line arrow"></i></a></li>
+                <li><a href="#" class="act">1</a></li>
+                <li><a href="#">2</a></li>
+                <li><a href="#">3</a></li>
+                <li><a href="#">4</a></li>
+                <li><a href="#">5</a></li>
+                <li><a href="#" class="next"><i class="ri-arrow-right-s-line arrow"></i></a></li> 
+                <li><a href="#" class="last"><i class="ri-arrow-right-double-line arrow"></i></a></li>
+             </ul>
+     
+    </section>
+    <div th:replace="include/user-footer::user-footer"></div>
+  </body>
+</html>

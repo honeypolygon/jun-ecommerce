@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!--           관리자 공통 header start              -->
+
+    <th:block th:fragment="admin-header">
+        <header class="align-items-center justify-content-center justify-content-md-between mb-4">
+            <div class="adminHeader mb-5">
+                <!-- <div class="leftArea"> -->
+                <div class="d-flex col-md-3 mb-2 mb-md-0 text-white leftArea">
+                    <span>오늘마감 : <b th:text="${todayEndBidCount.todayEndCount}"></b> 건</span>
+                    <span>오늘낙찰 : <b th:text="${todayEndBidCount.todaySucBidCount}"></b> 건</span>
+                </div>
+    
+                <div class="middleArea">
+                    <!-- <ul class="middleArea"> -->
+                    <ul class="nav col-12 col-md-auto mb-2 justify-content-center mb-md-0">
+                        <li class="adminTopMenuLi"><a th:href="@{/admin/pdctmng/productlist}" th:classappend="${menuName == 'productList'} ? 'active' : ''">접수대장</a>
+                            <ul class="admin_submenu">
+                                <li><a th:href="@{/admin/pdctmng/productlist}">접수대장</a></li>
+                                <li><a th:href="@{/admin/pdctmng/productinquirylist}">물품문의</a></li>
+                            </ul>
+                        </li>
+                        <li class="adminTopMenuLi"><a th:href="@{/admin/bidmng/bidlist}" th:classappend="${menuName == 'bidList'} ? 'active' : ''">입찰현황</a></li>
+                        <li class="adminTopMenuLi"><a th:href="@{/admin/sucbidmng/sucbidlist}" th:classappend="${menuName == ''} ? 'active' : ''">낙찰대장</a></li>
+                        <li class="adminTopMenuLi"><a th:href="@{/admin/usermng/userinfolist}" th:classappend="${menuName == 'userInfoList' || menuName == 'userLoginHistoryList'}  ? 'active' : ''">회원관리</a>
+                            <ul class="admin_submenu">
+                                <li><a th:href="@{/admin/usermng/userinfolist}">회원관리</a></li>
+                                <li><a th:href="@{/admin/usermng/userloginhistorylist}">로그인이력</a></li>
+                            </ul>
+                        </li>
+                        <li class="adminTopMenuLi"><a th:href="@{/admin/menumng/menumnglist}" th:classappend="${menuName == 'menuAccessList' || menuName == 'menuMngList'} ? 'active' : ''">메뉴관리</a>
+                            <ul class="admin_submenu">
+                                <li><a th:href="@{/admin/menumng/menumnglist}">메뉴관리</a></li>
+                                <li><a th:href="@{/admin/menumng/menuaccesslist}">메뉴접근이력</a></li>
+                            </ul>
+                        </li>
+                        <li class="adminTopMenuLi"><a th:href="@{/admin/settingmng/settingcompanyinfo}" th:classappend="${menuName == ''} ? 'active' : ''">환경설정</a>
+                            <ul class="admin_submenu">
+                                <li><a th:href="@{/admin/settingmng/settingcompanyinfo}">기본설정</a></li>
+                                <li><a th:href="@{/admin/settingmng/selectpopuplist}">팝업관리</a></li>
+                                <li><a th:href="@{/admin/settingmng/selectbannerlist}">배너관리</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+    
+                <div class="rightArea">
+                    <span><i class="ri-home-4-line"></i><a th:href="@{/}">홈으로</a></span>
+                    <span><i class="ri-logout-box-r-line"></i><a th:href="@{/admin/logout}">로그아웃</a></span>
+                </div>
+            </div>
+        </header>
+    </th:block>
+
+    <!--           관리자 공통 header end              -->
+</body>
+</html>

@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.ProductMapper">
+    
+    <select id="selectProductList" parameterType="searchDTO" resultType="hashmap">
+      SELECT 
+        Z.rnum
+        , Z.id, Z.category_id, Z.category_path, Z.auction_code, Z.title , Z.start_price, Z.bid_unit, Z.shipping_area, Z.user_id, Z.address
+        , Z.auction_start_datetime, Z.auction_end_datetime , Z.filename, Z.image_url AS image_url, Z.sort_order, Z.is_main, Z.create_dtm 
+        , IFNULL(Z.bidCount, 0) AS bidCount, IFNULL(Z.maxPrice, 0) AS maxPrice
+      FROM (
+        SELECT
+            FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum
+            , itm.id, itm.category_id, itm.category_path, itm.auction_code, itm.title
+            , itm.start_price, itm.bid_unit, itm.shipping_area, itm.user_id, u.address
+            , itm.auction_start_datetime, itm.auction_end_datetime
+            , img.filename, img.image_url AS image_url, img.sort_order, img.is_main
+            , itm.create_dtm
+            , (SELECT COUNT(DISTINCT(bid1.userId)) FROM bid AS bid1 LEFT OUTER JOIN user AS usr ON bid1.userId = usr.id WHERE bid1.productSeq = itm.id AND bid1.useYn = 'Y') AS bidCount
+            , (SELECT MAX(bid2.totalPrice) FROM bid AS bid2 WHERE bid2.productSeq = itm.id AND bid2.useYn = 'Y') AS maxPrice
+            FROM item AS itm
+            LEFT OUTER JOIN image AS img ON itm.id = img.item_id AND img.is_main = '1'
+            LEFT OUTER JOIN user AS u ON itm.user_id = u.userId
+            , (SELECT @ROWNUM:=0) R
+            WHERE 1=1
+              <if test='searchDate == "receiptDate"'>
+                <choose>
+                  <when test='searchStartDate != null and searchStartDate != "" and searchEndDate != null and searchEndDate != ""'>
+                    AND itm.create_dtm BETWEEN #{searchStartDate} AND DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+                  </when>
+                  <when test='searchStartDate != null and searchStartDate != ""'>
+                    <![CDATA[
+                    AND itm.create_dtm > #{searchStartDate}
+                    ]]>
+                  </when>
+                  <when test='searchEndDate != null and searchEndDate != ""'>
+                    <![CDATA[
+                    AND itm.create_dtm < DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+                    ]]>
+                  </when>
+                </choose>
+              </if>
+              <if test='searchDate == "closingDate"'>
+                <choose>
+                  <when test='searchStartDate != null and searchStartDate != "" and searchEndDate != null and searchEndDate != ""'>
+                    AND itm.auction_end_datetime BETWEEN #{searchStartDate} AND DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+                  </when>
+                  <when test='searchStartDate != null and searchStartDate != ""'>
+                    <![CDATA[
+                    AND itm.auction_end_datetime > #{searchStartDate}
+                    ]]>
+                  </when>
+                  <when test='searchEndDate != null and searchEndDate != ""'>
+                    <![CDATA[
+                    AND itm.auction_end_datetime < DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+                    ]]>
+                  </when>
+                </choose>
+              </if>
+              <choose>
+                <when test='searchCategory3 != null and searchCategory3 != ""'>
+                  AND itm.category_id = #{searchCategory3}
+                </when>
+                <when test='searchCategory2 != null and searchCategory2 != ""'>
+                  AND itm.category_id IN (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory2}
+                    ORDER BY id asc
+                      )
+                </when>
+                <when test='searchCategory1 != null and searchCategory1 != ""'>
+                  AND category_id IN (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId IN 
+                      (
+                        SELECT id
+                        FROM category
+                        WHERE 1=1
+                          AND refId = #{searchCategory1}
+                      )    
+                    UNION ALL
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory1}
+                    ORDER BY id asc
+                      )
+                </when>
+              </choose>
+              <choose>
+                <when test='searchKey != null and searchKey != "" and searchWord != null and searchWord != ""'>
+                  <if test='searchKey == "1"'>
+                    AND UPPER(u.userId) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                  </if>
+                  <if test='searchKey == "2"'>
+                    AND UPPER(itm.auction_code) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                  </if>
+                  <if test='searchKey == "3"'>
+                    AND UPPER(itm.title) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                  </if>
+                </when>
+                <otherwise>
+                  <if test='(searchKey == null or searchKey == "") and searchWord != null and searchWord != ""'>
+                    AND (
+                      UPPER(u.userId) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                      OR UPPER(itm.auction_code) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                      OR UPPER(itm.title) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                    )
+                  </if>
+                </otherwise>
+              </choose>
+            GROUP BY itm.id
+            ORDER BY itm.id DESC
+      ) Z
+      LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectProductListCount" parameterType="searchDTO" resultType="int">
+      SELECT
+        COUNT(*)
+      FROM item AS itm
+      LEFT OUTER JOIN image AS img ON itm.id = img.item_id AND img.is_main = '1'
+      LEFT OUTER JOIN user AS u ON itm.user_id = u.userId
+      , (SELECT @ROWNUM:=0) R
+      WHERE 1=1
+        <if test='searchDate == "receiptDate"'>
+          <choose>
+            <when test='searchStartDate != null and searchStartDate != "" and searchEndDate != null and searchEndDate != ""'>
+              AND itm.create_dtm BETWEEN #{searchStartDate} AND DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+            </when>
+            <when test='searchStartDate != null and searchStartDate != ""'>
+              <![CDATA[
+              AND itm.create_dtm > #{searchStartDate}
+              ]]>
+            </when>
+            <when test='searchEndDate != null and searchEndDate != ""'>
+              <![CDATA[
+              AND itm.create_dtm < DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+              ]]>
+            </when>
+          </choose>
+        </if>
+        <if test='searchDate == "closingDate"'>
+          <choose>
+            <when test='searchStartDate != null and searchStartDate != "" and searchEndDate != null and searchEndDate != ""'>
+              AND itm.auction_end_datetime BETWEEN #{searchStartDate} AND DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+            </when>
+            <when test='searchStartDate != null and searchStartDate != ""'>
+              <![CDATA[
+              AND itm.auction_end_datetime > #{searchStartDate}
+              ]]>
+            </when>
+            <when test='searchEndDate != null and searchEndDate != ""'>
+              <![CDATA[
+              AND itm.auction_end_datetime < DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY)
+              ]]>
+            </when>
+          </choose>
+        </if>
+        <choose>
+          <when test='searchCategory3 != null and searchCategory3 != ""'>
+            AND itm.category_id = #{searchCategory3}
+          </when>
+          <when test='searchCategory2 != null and searchCategory2 != ""'>
+            AND itm.category_id IN (
+              SELECT id
+              FROM category
+              WHERE 1=1
+                AND refId = #{searchCategory2}
+              ORDER BY id asc
+                )
+          </when>
+          <when test='searchCategory1 != null and searchCategory1 != ""'>
+            AND category_id IN (
+              SELECT id
+              FROM category
+              WHERE 1=1
+                AND refId IN 
+                (
+                  SELECT id
+                  FROM category
+                  WHERE 1=1
+                    AND refId = #{searchCategory1}
+                )    
+              UNION ALL
+              SELECT id
+              FROM category
+              WHERE 1=1
+                AND refId = #{searchCategory1}
+              ORDER BY id asc
+                )
+          </when>
+        </choose>
+        <choose>
+          <when test='searchKey != null and searchKey != "" and searchWord != null and searchWord != ""'>
+            <if test='searchKey == "1"'>
+              AND UPPER(u.userId) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+            </if>
+            <if test='searchKey == "2"'>
+              AND UPPER(itm.auction_code) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+            </if>
+            <if test='searchKey == "3"'>
+              AND UPPER(itm.title) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+            </if>
+          </when>
+          <otherwise>
+            <if test='(searchKey == null or searchKey == "") and searchWord != null and searchWord != ""'>
+              AND (
+                UPPER(u.userId) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                OR UPPER(itm.auction_code) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+                OR UPPER(itm.title) LIKE CONCAT('%',UPPER(#{searchWord}),'%')
+              )
+            </if>
+          </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectCategoryList" resultType="hashmap">
+      SELECT
+        id, refId, categoryName
+      FROM category
+    </select>
+
+    <select id="selectProductMemoList" resultType="hashmap">
+      SELECT memo.*, usr.userName
+      FROM item_memo AS memo
+      LEFT OUTER JOIN user AS usr ON memo.userSeq = usr.id
+      ORDER BY memo.createDtm DESC
+    </select>
+
+    <select id="selectProductInfo" parameterType="int" resultType="hashmap">
+      SELECT
+        itm.*
+        , usr.userName, usr.userEmail, usr.userTel, usr.address, usr.detailAddress
+        , usr.extraAddress, usr.zipCode
+        , (SELECT IFNULL(MAX(bid.totalPrice), 0) FROM bid AS bid WHERE bid.productSeq = itm.id) AS maxPrice
+      FROM item itm
+      LEFT OUTER JOIN user usr ON itm.user_id = usr.userId
+      WHERE itm.id = #{id}
+    </select>
+
+    <select id="selectProductImage" parameterType="int" resultType="hashmap">
+      SELECT *
+      FROM image
+      WHERE item_id = #{id}
+    </select>
+
+    <select id="selectProductBidInfo" parameterType="int" resultType="hashmap">
+      SELECT 
+        FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rankOrder, Z.*
+      FROM (
+        SELECT 
+            bid.*
+            , usr.userName, usr.userTel
+            , CASE WHEN sb.sucBidUserSeq = bid.userId THEN 1
+              ELSE 0
+              END AS sucBidUser
+            , (SELECT sb2.id FROM suc_bid AS sb2 WHERE sb2.sucBidProductSeq = bid.productSeq) AS sucBidId
+            FROM bid AS bid
+            LEFT OUTER JOIN user AS usr ON (bid.userId = usr.id)
+            LEFT JOIN suc_bid AS sb ON sb.bidSeq = bid.id
+          WHERE 1=1
+          AND bid.productSeq = #{id}
+          AND bid.useYn = 'Y'
+          AND (bid.userId, bid.bidDtm) IN 
+              (SELECT bid2.userId, MAX(bid2.bidDtm) AS bidDtm 
+              FROM bid AS bid2 
+              WHERE bid2.productSeq = #{id}
+              GROUP BY bid2.userId
+            )
+          ORDER BY totalPrice DESC, bidDtm DESC
+      ) Z
+      , (SELECT @ROWNUM:=0) R
+    </select>
+
+    <select id="selectProductMemo" parameterType="int" resultType="hashmap">
+      SELECT memo.id, memo.memo, memo.createDtm, usr.userName
+      FROM item_memo AS memo
+      LEFT OUTER JOIN user AS usr ON usr.id= memo.userSeq
+      WHERE productSeq = #{id}
+      ORDER BY memo.createDtm DESC
+    </select>
+
+    <update id="updateBidUserUseYn" parameterType="hashmap">
+      UPDATE bid
+      SET useYn = 'N'
+      WHERE productSeq = #{productSeq}
+        AND userId = #{userSeq}
+    </update>
+
+    <insert id="saveProductMemo" parameterType="hashmap">
+      INSERT INTO item_memo (userSeq, productSeq, memo)
+      VALUES (#{userSeq}, #{productSeq}, #{memo})
+    </insert>
+
+    <delete id="deleteProductMemo" parameterType="int">
+      DELETE FROM item_memo
+      WHERE id = #{memoId}
+    </delete>
+
+    <select id="selectExhibitReceipt" parameterType="int" resultType="hashmap">
+      SELECT 
+        u.id AS userSeq, u.userId, u.userName, u.userTel, u.userEmail
+          , u.address, u.detailAddress, u.extraAddress
+          , i.id AS itemSeq, i.auction_code, i.category_path, i.title
+          , i.auction_start_datetime, i.auction_end_datetime, i.create_dtm
+          , sb.id AS sucBidSeq, sb.sucBidDtm, sb.payTermDtm
+          , b.id AS bidSeq, b.totalPrice, b.bidPrice, b.commPrice, IFNULL(b.taxPrice, 0) AS taxPrice
+      FROM suc_bid AS sb
+      LEFT OUTER JOIN bid AS b ON sb.bidSeq = b.id AND b.useYn = 'Y'
+      LEFT OUTER JOIN item AS i ON sb.sucBidProductSeq = i.id
+      LEFT OUTER JOIN user AS u ON i.user_id = u.userId
+      WHERE 1=1
+        AND sb.sucBidProductSeq = #{productSeq}
+    </select>
+
+    <update id="updateSucBidUser" parameterType="int">
+      UPDATE suc_bid
+      SET 
+        bidSeq = #{bidSeq}
+        , sucBidUserSeq = #{userId}
+        , sucBidDtm = NOW()
+      WHERE 
+        id = #{sucBidId}
+        AND sucBidProductSeq = #{productSeq}
+    </update>
+
+    <update id="saveBidUserMemo" parameterType="hashmap">
+      UPDATE bid
+      SET 
+        totalPrice = #{totalPrice}
+        , bidPrice = #{bidPrice}
+        , commPrice = #{commPrice}
+        , taxPrice = #{taxPrice}
+        , bidMemo = #{bidMemo}
+      WHERE id = #{bidSeq}
+    </update>
+
+    <select id="selectSucBidInfo" parameterType="int" resultType="hashmap">
+      SELECT 
+        sb.*
+        , b.totalPrice, b.bidPrice, b.commPrice, IFNULL(b.taxPrice, 0) AS taxPrice
+        , u.id, u.userName, u.userId, u.userTel, u.userEmail
+      FROM suc_bid AS sb
+      INNER JOIN bid AS b ON sb.bidSeq = b.id AND sb.sucBidProductSeq = b.productSeq
+      INNER JOIN user AS u ON b.userId = u.id AND sb.sucBidUserSeq = u.id
+      WHERE 1=1
+        AND sb.sucBidProductSeq = #{id}
+    </select>
+
+    <update id="saveSucBidMemo" parameterType="hashmap">
+      UPDATE suc_bid
+      SET sucBidMemo = #{bidMemo}
+      WHERE bidSeq = #{bidSeq}
+        AND sucBidProductSeq = #{productSeq}
+    </update>
+
+    <select id="selectSucBidReceipt" parameterType="int" resultType="hashmap">
+      SELECT 
+        u.id AS userSeq, u.userId, u.userName, u.userTel, u.userEmail
+          , u.address, u.detailAddress, u.extraAddress
+          , i.id AS itemSeq, i.auction_code, i.category_path, i.title
+          , i.auction_start_datetime, i.auction_end_datetime
+          , sb.id AS sucBidSeq, sb.sucBidMemo, sb.sucBidDtm, sb.payTermDtm
+          , b.id AS bidSeq, b.totalPrice, b.bidPrice, b.commPrice, IFNULL(b.taxPrice, 0) AS taxPrice
+      FROM suc_bid AS sb
+      LEFT OUTER JOIN bid AS b ON sb.bidSeq = b.id AND b.useYn = 'Y'
+      LEFT OUTER JOIN item AS i ON sb.sucBidProductSeq = i.id
+      LEFT OUTER JOIN user AS u ON sb.sucBidUserSeq = u.id
+      WHERE 1=1
+        AND sb.sucBidProductSeq = #{productSeq}
+    </select>
+
+    <insert id="saveAdminBidProduct" parameterType="hashmap">
+      INSERT INTO bid
+        (productSeq, totalPrice, bidPrice, commPrice, taxPrice
+        , userId, bidUserIp)
+      VALUES
+        (#{productSeq}, #{totalPrice}, #{bidPrice}, #{commPrice}, #{taxPrice}
+        , #{userId}, #{userIp})
+   </insert>
+
+   <update id="updateProductInfo" parameterType="item">
+    UPDATE item
+    SET
+      category_id = #{categoryId}
+      , category_path = #{categoryPath}
+      , title = #{title}
+      , start_price = #{startPrice}
+      , bid_unit = #{bidUnit}
+      , size = #{size}
+      , delivery_method = #{deliveryMethod}
+      , prepaid_cost = #{prepaidCost}
+      , collect_cost = #{collectCost}
+      , mix_delivery = #{mixDelivery}
+      , tax_status = #{taxStatus}
+      , auction_start_datetime = #{auctionStartDatetime}
+      , auction_end_datetime = #{auctionEndDatetime}
+      , description = #{description}
+    WHERE id = #{id}
+   </update>
+
+   <select id="selectInquiryList" parameterType="searchDTO" resultType="hashmap">
+      SELECT
+        FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum
+        , iq.id, iq.productCode
+        , (CASE 
+            WHEN (iq.inquiryType  = 'product') THEN '상품'
+                WHEN (iq.inquiryType  = 'delivery') THEN '배송'
+                WHEN (iq.inquiryType  = 'etc') THEN '기타'
+            ELSE '-' END
+          ) AS inquiryType
+         , (CASE
+            WHEN (iq.inquiryForm = 'public') THEN '공개'
+                WHEN (iq.inquiryForm = 'private') THEN '비공개'
+                ELSE '-' END
+            ) AS inquiryForm
+        , iq.title, iq.content, iq.userId AS userSeq, iq.createDtm
+        , itm.title AS productTitle, itm.category_id, itm.category_path
+        , img.image_url, img.filename
+        , usr.userId, usr.userName
+      FROM inquiry AS iq
+      LEFT OUTER JOIN item AS itm ON itm.auction_code = iq.productCode
+      LEFT OUTER JOIN user AS usr ON usr.id = iq.userId
+      LEFT OUTER JOIN image AS img ON itm.id = img.item_id AND img.is_main = 1
+      , (SELECT @ROWNUM:=0) R
+      WHERE 1=1
+        <if test='searchStartDate != null and searchStartDate != "" '>
+          <![CDATA[
+          AND DATE(iq.createDtm) >= #{searchStartDate}
+          ]]>
+        </if>
+        <if test='searchEndDate != null and searchEndDate != "" '>
+          <![CDATA[
+          AND DATE(iq.createDtm) <= #{searchEndDate}
+          ]]>
+        </if>
+        <choose>
+          <when test='searchCategory3 != null and searchCategory3 != ""'>
+            AND itm.category_id = #{searchCategory3}
+          </when>
+          <when test='searchCategory2 != null and searchCategory2 != ""'>
+            AND itm.category_id IN (
+              SELECT id
+              FROM category
+              WHERE 1=1
+                AND refId = #{searchCategory2}
+              ORDER BY id asc
+                )
+          </when>
+          <when test='searchCategory1 != null and searchCategory1 != ""'>
+            AND itm.category_id IN (
+              SELECT id
+              FROM category
+              WHERE 1=1
+                AND refId IN 
+                (
+                  SELECT id
+                  FROM category
+                  WHERE 1=1
+                    AND refId = #{searchCategory1}
+                )    
+              UNION ALL
+              SELECT id
+              FROM category
+              WHERE 1=1
+                AND refId = #{searchCategory1}
+              ORDER BY id asc
+                )
+          </when>
+        </choose>
+        <choose>
+          <when test='searchKey != null and searchKey != "" and searchWord != null and searchWord != ""'>
+            <if test='searchKey == "1"'>
+              AND (
+                  UPPER(usr.userName) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR UPPER(usr.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                )
+            </if>
+            <if test='searchKey == "2"'>
+              AND UPPER(iq.title) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+            </if>
+            <if test='searchKey == "3"'>
+              AND UPPER(iq.content) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+            </if>
+          </when>
+          <otherwise>
+            <if test='(searchKey == null or searchKey == "") and searchWord != null and searchWord != ""'>
+              AND (
+                (
+                  UPPER(usr.userName) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR UPPER(usr.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                )
+                OR UPPER(iq.title) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                OR UPPER(iq.content) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+              )
+            </if>
+          </otherwise>
+        </choose>
+      ORDER BY iq.createDtm DESC
+   </select>
+
+   <select id="selectInquiryListCount" parameterType="searchDTO" resultType="int">
+    SELECT
+      COUNT(iq.id) AS CNT
+    FROM inquiry AS iq
+    LEFT OUTER JOIN item AS itm ON itm.auction_code = iq.productCode
+    LEFT OUTER JOIN user AS usr ON usr.id = iq.userId
+    LEFT OUTER JOIN image AS img ON itm.id = img.item_id AND img.is_main = 1
+    WHERE 1=1
+      <if test='searchStartDate != null and searchStartDate != "" '>
+        <![CDATA[
+        AND DATE(iq.createDtm) >= #{searchStartDate}
+        ]]>
+      </if>
+      <if test='searchEndDate != null and searchEndDate != "" '>
+        <![CDATA[
+        AND DATE(iq.createDtm) <= #{searchEndDate}
+        ]]>
+      </if>
+      <choose>
+        <when test='searchCategory3 != null and searchCategory3 != ""'>
+          AND itm.category_id = #{searchCategory3}
+        </when>
+        <when test='searchCategory2 != null and searchCategory2 != ""'>
+          AND itm.category_id IN (
+            SELECT id
+            FROM category
+            WHERE 1=1
+              AND refId = #{searchCategory2}
+            ORDER BY id asc
+              )
+        </when>
+        <when test='searchCategory1 != null and searchCategory1 != ""'>
+          AND itm.category_id IN (
+            SELECT id
+            FROM category
+            WHERE 1=1
+              AND refId IN 
+              (
+                SELECT id
+                FROM category
+                WHERE 1=1
+                  AND refId = #{searchCategory1}
+              )    
+            UNION ALL
+            SELECT id
+            FROM category
+            WHERE 1=1
+              AND refId = #{searchCategory1}
+            ORDER BY id asc
+              )
+        </when>
+      </choose>
+      <choose>
+        <when test='searchKey != null and searchKey != "" and searchWord != null and searchWord != ""'>
+          <if test='searchKey == "1"'>
+            AND (
+                UPPER(usr.userName) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                OR UPPER(usr.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+              )
+          </if>
+          <if test='searchKey == "2"'>
+            AND UPPER(iq.title) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+          </if>
+          <if test='searchKey == "3"'>
+            AND UPPER(iq.content) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+          </if>
+        </when>
+        <otherwise>
+          <if test='(searchKey == null or searchKey == "") and searchWord != null and searchWord != ""'>
+            AND (
+              (
+                UPPER(usr.userName) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                OR UPPER(usr.userId) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+              )
+              OR UPPER(iq.title) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+              OR UPPER(iq.content) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+            )
+          </if>
+        </otherwise>
+      </choose>
+    ORDER BY iq.createDtm DESC
+   </select>
+
+   <select id="selectReplyList" resultType="hashmap">
+    SELECT
+      ir.*
+      , usr.userName
+    FROM inquiry_reply AS ir
+    LEFT OUTER JOIN inquiry AS iq ON iq.id = ir.inquirySeq
+    LEFT OUTER JOIN user AS usr ON usr.id = ir.replyUserSeq
+    WHERE 1=1
+   </select>
+
+   <select id="selectReplyListById" resultType="hashmap">
+    SELECT
+      ir.*
+      , usr.userName
+    FROM inquiry_reply AS ir
+    LEFT OUTER JOIN inquiry AS iq ON iq.id = ir.inquirySeq
+    LEFT OUTER JOIN user AS usr ON usr.id = ir.replyUserSeq
+    WHERE 1=1
+      AND ir.inquirySeq = #{inquirySeq}
+   </select>
+
+   <insert id="saveInquiryReply" parameterType="hashmap">
+      INSERT INTO inquiry_reply
+      (inquirySeq, replyContent, replyUserSeq)
+      VALUES
+      (#{id}, #{replyContent}, #{userId})
+   </insert>
+
+   <delete id="deleteInquiryReply" parameterType="int">
+      DELETE FROM inquiry_reply
+      WHERE id = #{id}
+   </delete>
+
+  </mapper>

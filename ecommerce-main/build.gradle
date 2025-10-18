@@ -1,0 +1,91 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.4.4'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.ecommerce.project'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		// languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDirs = ['src/main/resources']
+            // 아래 줄이 명확하지 않으면 리소스 누락될 수 있음
+            include '**/*.*'
+        }
+    }
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+	//developmentOnly
+	//runtimeClasspath {
+	//	extendsFrom developmentOnly
+    //}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// jpa
+   // implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+   // mybatis
+   implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+   implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+   // https://mvnrepository.com/artifact/org.mybatis.spring.boot/mybatis-spring-boot-starter
+   implementation "org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4"
+   implementation 'org.springframework.boot:spring-boot-starter-web' // commonsfileupload가 포함되어있음
+   // 이스케이프 문자 변환  https://mvnrepository.com/artifact/org.jsoup/jsoup
+   implementation 'org.jsoup:jsoup:1.19.1'
+   implementation 'com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.8.0'
+   // https://mvnrepository.com/artifact/org.springframework.data/spring-data-commons
+   implementation 'org.springframework.data:spring-data-commons:3.4.4'
+   // https://mvnrepository.com/artifact/org.apache.poi/poi
+   implementation 'org.apache.poi:poi:5.2.2'
+   // https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
+   implementation 'org.apache.poi:poi-ooxml:5.2.2'
+	// https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind
+	implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
+	// https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-core
+	implementation("com.fasterxml.jackson.core:jackson-core:2.17.2")
+
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity5:3.1.0.RELEASE'
+	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity5'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+
+
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// MapStruct
+	implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+
+	runtimeOnly 'com.mysql:mysql-connector-j'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

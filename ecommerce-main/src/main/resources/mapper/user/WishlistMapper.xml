@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ecommerce.project.mappers.user.WishlistMapper">
+
+  <insert id="insertWishlist" parameterType="com.ecommerce.project.dto.WishlistDTO">
+    INSERT INTO wishlist (userId, itemId)
+    VALUES (#{userId}, #{itemId})
+  </insert>
+
+  <delete id="deleteWishlist">
+    DELETE FROM wishlist
+    WHERE userId = #{userId} AND itemId = #{itemId}
+  </delete>
+
+  <select id="getUserWishlist" parameterType="int" resultType="com.ecommerce.project.dto.WishlistDTO">
+    SELECT * FROM wishlist
+    WHERE userId = #{userId}
+    ORDER BY createDtm DESC
+  </select>
+
+  <select id="isWishlisted" resultType="int">
+    SELECT COUNT(*)
+    FROM wishlist
+    WHERE userId = #{userId} AND itemId = #{itemId}
+  </select>
+
+  <select id="selectItemIdsByUserId" parameterType="int" resultType="int">
+    SELECT itemId
+    FROM wishlist
+    WHERE userId = #{userId}
+  </select>
+
+  <!-- resultMap 선언 -->
+<resultMap id="ItemSummaryMap" type="com.ecommerce.project.dto.ItemDTO">
+  <id property="id" column="id"/>
+  <result property="title" column="title"/>
+  <result property="currentPrice" column="current_price"/>
+  <result property="createDtm" column="create_dtm"/>
+</resultMap>
+
+<select id="selectWishlistItemDetail" parameterType="int" resultMap="ItemSummaryMap">
+  SELECT 
+    i.id,
+    i.title,
+    IFNULL(MAX(b.bidPrice), i.start_price) AS current_price,
+    i.create_dtm
+  FROM wishlist w
+  JOIN item i ON w.itemId = i.id
+  LEFT JOIN bid b ON b.productSeq = i.id
+  WHERE w.userId = #{userId}
+  GROUP BY i.id, i.title, i.start_price, i.create_dtm
+</select>
+
+</mapper>

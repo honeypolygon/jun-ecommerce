@@ -1,0 +1,968 @@
+/*                ADMIN STYLE                 */
+
+/* @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css"); */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css");
+@import url("https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css");
+* {
+    font-family: "Pretendard Variable", Pretendard
+        , -apple-system, BlinkMacSystemFont
+        , system-ui, Roboto, "Helvetica Neue"
+        , "Segoe UI", "Apple SD Gothic Neo"
+        , "Noto Sans KR", "Malgun Gothic"
+        , "Apple Color Emoji", "Segoe UI Emoji"
+        , "Segoe UI Symbol", sans-serif;
+    font-size: 13px;
+}
+:root { 
+    --primary: #000;
+    --secondary: #6c757d;
+    --gray-70: #cdcdcd;
+    --gray-40: rgba(0,0,0,0.08);
+    --bg-light: #ededed;
+    --bg-dark: #222;
+    --text-light: #f8f9fa;
+    --text-dark: #212529;
+
+    /*           main color             */
+    --green: #436B6D;
+    --pink: #C2A5B8;
+    --brown: #423D1E;
+    --beige: #C2BDA5;
+    --sky: #A5C1C2;
+    --blue: #082F50;
+    --blue2: #6795bd;
+
+
+
+    /** 테마컬러 셋팅 나중에...**/
+    --danger : #dc3545;
+}
+header {
+    font-size: 18px;
+}
+ul, li {
+    list-style-type: none;
+    margin: 0;
+}
+a, a:hover {
+    text-decoration: none;
+}
+/*              flatpickr start               */
+.flatpickr-day.selected {
+    background: #007bff;
+    color: white;
+}
+.flatpickr-day.inRange {
+    background: #cce5ff;
+}
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+    background: #0056b3;
+    color: white;
+}
+.txt-bold {
+    font-weight: bold;
+}
+/*              flatpickr end               */
+
+.admin-container {
+    padding: 0 30px;
+    margin-bottom: 60px;
+}
+
+.admin-sub-container {
+    margin: 0 auto;
+    padding: 0 15%;
+    margin-bottom: 60px;
+}
+
+/*                   admin header start                      */
+.adminHeader {
+    height: 60px;
+    background-color: var(--blue);
+    display: flex;
+    justify-content: center;
+    justify-content: space-between;
+}
+.leftArea {
+    display: flex;
+    align-items: center;
+    padding-left: 40px;
+}
+.leftArea span {
+    display: inline-block;
+    border: 1px solid #e7e7e7;
+    border-radius: 35px;
+    padding: 5px 10px;
+    color: #e7e7e7;
+    font-size: 15px;
+    background: none;
+    margin: 0 3px;
+}
+.leftArea span>b {
+    color: red;
+}
+.nav {
+    height: 100%;
+}
+.middleArea {
+    display: flex;
+    align-items: center;
+}
+.middleArea li.adminTopMenuLi {
+    display:grid;
+  align-items:center;
+}
+.middleArea ul li {
+    width: 120px;
+    text-align: center;
+    height: 100%;
+}
+.middleArea ul li a {
+    font-size: 18px;
+    vertical-align: middle;
+    text-decoration: none;
+    color: #fff;
+}
+.middleArea ul li a:hover {
+    text-decoration: underline;
+}
+ .nav .active{
+    text-decoration: underline;
+ }
+.admin_submenu {
+    margin: 0;
+    padding: 0;
+    /* color: #fff; */
+    position: absolute;
+    top: 60px;
+    background-color: #fff;
+    /* display: flex; */
+    display: none;
+}
+.admin_submenu li {
+    position: relative;
+    margin: 0;
+    padding: 10px;
+    width: 80%;
+    border-left: 1px solid var(--blue2);
+    border-right: 1px solid var(--blue2);
+    border-bottom: 1px solid var(--blue2);
+}
+.adminTopMenuLi ul> li a {
+    color: #000;
+    font-size: 15px;
+}
+.adminTopMenuLi ul> li:hover {
+    background-color: var(--blue2);
+    color: #fff;
+}
+.adminTopMenuLi ul> li:hover a {
+    color: #fff;
+}
+li.adminTopMenuLi:hover .admin_submenu {
+    display: block;
+}
+.rightArea {
+    display: flex;
+    align-items: center;
+    padding-right: 40px;
+    width: 20%;
+    justify-content: end;
+}
+.rightArea span:first-child {
+    margin-right: 15px;
+}
+.rightArea span {
+    margin-right: 8px;
+    color: #fff;
+    margin: 0 3px;
+}
+.rightArea span i {
+    margin-right: 5px;
+}
+.rightArea span a {
+    color: #fff;
+}
+/*                   admin header end                      */
+
+.searchArea table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.searchArea table th {
+    height: 35px;
+    text-align: left;
+    background-color: #f6f6f6;
+    color: #585858;
+    padding-left: 21px;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.searchArea table td {
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.searchArea select {
+    width:auto;
+    display: inline;
+    /* margin-right: 15px; */
+}
+.searchArea label {
+    margin-right: 10px;
+    margin-bottom: 0;
+ }
+ .dateInput {
+     width: auto;
+     display: inline;
+ }
+ .wordInput {
+     width: auto;
+     display: inline;
+ }
+
+ /*                   접수대장 리스트 start                      */
+.productListArea table {
+    width: 100%;
+    border-collapse : collapse;
+}
+
+ .productListArea table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+ }
+ .productListArea table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+ }
+ .pdctInfoBtn a {
+    color: #000;
+ }
+ .pdctInfoBtn a:hover {
+    text-decoration: underline;
+ }
+ /*                   접수대장 리스트 end                      */
+
+ /*                   접수대장 view start                      */
+.pdctInfoArea h1 {
+    font-size: 24px;
+    display: inline-block;
+}
+.pdctInfoArea h2 {
+    font-size: 22px;
+    display: inline-block;
+}
+.pdctInfoArea h3 {
+    font-size: 16px;
+    display: inline-block;
+}
+.pdctInfoArea h4 {
+    font-size: 14px;
+    display: inline-block;
+}
+.pdctInfoArea h5 {
+    font-size: 10px;
+    display: inline-block;
+}
+.pdctInfoArea table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.pdctInfoArea table th {
+    height: 35px;
+    text-align: center;
+    background-color: #f6f6f6;
+    color: #585858;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.pdctInfoArea table td {
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.pdct-memo textarea {
+    box-sizing: border-box;
+    width: 85%;
+    height: 100%;
+    border: 1px solid #c2c2c2;
+}
+.pdct-memo textarea:focus {
+    outline: 1px solid #acacac;
+}
+.pdct-memo textarea, .pdct-memo btn {
+    vertical-align: middle;
+}
+.pdct-bid-Info {
+    display: flex;
+    flex-wrap: row nowrap;
+    justify-content: space-between;
+    aspect-ratio: 2.2 / 1;    /* width가 2, height: 1 */
+}
+.productPicDiv {
+    width: 60%;
+    /* overflow: cover; */
+    overflow: hidden;
+}
+.pdct-pic {
+    display: flex;
+    /* height: 700px; */
+    overflow: hidden;
+}
+.pdctPic  {
+    width: 100%;
+    height: 520px;
+    object-fit: contain;
+    background-color: #eceaea;
+}
+.pdct-sub-pic {
+    display: flex;
+    margin-top: 10px;
+}
+.pdctSubPic {
+    height: 100%;
+    width: 120px;
+    object-fit: cover;
+    border: 1px solid #cccbcb;
+    gap: 10px;
+}
+.pdct-sub-pic i:hover {
+    cursor: pointer;
+}
+.pdctSubPic:hover {
+    cursor: pointer;
+}
+.pdct-sub-pic img.active {
+    border: 1px solid var(--green);
+}
+.pdct-bid-Info .pdct-bid-detail {
+    width: 38%;
+}
+#endTimeCountdown {
+    margin: 0;
+}
+table.pdctInfoTable td {
+    text-align: right;
+    padding-right: 15px;
+}
+.pdctInfoTable input, .pdctInfoTable span {
+    margin-right: 8px;
+}
+.pdct-bidder table td {
+    text-align: center;
+}
+.pdct-bidder textarea {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #c2c2c2;
+    vertical-align: middle;
+}
+.pdct-bidder textarea:focus {
+    outline: 1px solid #acacac;
+}
+.pdct-bidder table td {
+    padding: 5px;
+}
+.sucBidNotice {
+    width: 100%;
+    height: 100px;
+    border: 1px solid #c2c2c2;
+}
+.sucBidNotice textarea {
+    box-sizing: border-box;
+    width: 90%;
+    height: 100%;
+    border: 1px solid #c2c2c2;
+    outline: none;
+}
+.sucBidNotice textarea:focus {
+    outline: 1px solid #acacac;
+}
+.sucBidNotice textarea, .sucBidNotice button {
+    vertical-align: middle;
+}
+/* 접수대장 view 낙찰정산서 팝업 start */
+.sucBid {
+    font-size: 11px;
+}
+.sucBid .title {
+    font-size: 18px;
+    letter-spacing: 0.5rem;
+}
+.sucBid table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.sucBid table th {
+    height: 20px;
+    text-align: center;
+    background-color: #f6f6f6;
+    color: #000;
+    font-weight: 400;
+    font-size: 12px;
+    border: 1px solid #c2c2c2;
+}
+.sucBid table td {
+    text-align: left;
+    color: #000;
+    font-size: 12px;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 0 10px;
+}
+.sucBid span {
+    font-size: 13px;
+}
+.sucBid table p, .sucBid table span {
+    font-size: 12px;
+}
+.sucBid .noticeArea {
+    height: 60px;
+    border: 1px solid #c2c2c2;
+}
+.tdAlign table td {
+    text-align: right;
+}
+.footerInner {
+    border-top: 1px solid #c2c2c2;
+    border-bottom: 1px solid #c2c2c2;
+    padding: 10px 0;
+}
+.receiptFooter p {
+    font-size: 13px;
+}
+.footerInner table {
+    border: none;
+}
+.footerInner table th {
+    font-size: 13px;
+    border: none;
+    text-align: right;
+    padding-right: 5px;
+    background-color: #fff;
+}
+.footerInner table td {
+    font-size: 13px;
+    border: none;
+    text-align: left;
+    padding-left: 5px;
+    background-color: #fff;
+}
+.printBtn {
+    float: right;
+}
+a.printBtn:hover {
+    text-decoration: underline;
+}
+/* 접수대장 view 정산서 팝업 출력 media쿼리 */
+@media print {
+	body {
+        /* 인쇄시 bachground 속성 넣어서 출력 */
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+    .printBtn {
+        display: none; /* 인쇄시 출력버튼 숨기기 */
+    }
+}
+ /*                   접수대장 view end                      */
+
+ /*                   물품문의 list end                      */
+ .productInquiryListArea table {
+    width: 100%;
+    border-collapse : collapse;
+}
+
+ .productInquiryListArea table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+ }
+ .productInquiryListArea table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+ }
+.questionModal table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.questionModal table th {
+    height: 35px;
+    text-align: center;
+    background-color: #f6f6f6;
+    color: #585858;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.questionModal table td {
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+    text-align: center;
+}
+#replyContentArea {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+ /*                   물품문의 list end                      */
+
+ /*                   입찰현황 START                      */
+ .searchDiv {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+ }
+ .adminBidList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.adminBidList table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.adminBidList table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.cursor-pointer:hover {
+    cursor: pointer;
+    text-decoration: underline;
+}
+ /*                   입찰현황 END                      */
+
+ /*                   낙찰대장 START                      */
+ .sucBidList table {
+     width: 100%;
+     border-collapse : collapse;
+ }
+     
+ .sucBidList table th {
+     height: 35px;
+     text-align: center;
+     background-color: #7e8b93;
+     color: #fff;
+     font-weight: 400;
+     border: 1px solid #c2c2c2;
+ }
+ .sucBidList table td {
+     text-align: center;
+     color: #4a4a4a;
+     font-size: 1rem;
+     box-sizing: border-box;
+     border: 1px solid #c2c2c2;
+     padding: 5px 10px;
+     word-break: keep-all;
+ }
+
+ /*                   낙찰대장 END                      */
+
+ /*                   회원관리 리스트 start                      */
+.userInfoList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.userInfoList table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.userInfoList table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.userInfoList a {
+    color: #4a4a4a;
+}
+.userInfoList a:hover {
+    color: #4a4a4a;
+    text-decoration: underline;
+}
+.totalCount {
+    vertical-align: middle;
+    font-size: 13px;
+}
+.loginHistoryList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.loginHistoryList table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.loginHistoryList table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.loginHistoryList a {
+    color: #000;
+}
+/*                   회원관리 리스트 end                      */
+
+/*                   회원관리 View start                      */
+.userInfoEdit table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.userInfoEdit table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.userInfoEdit table td {
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 15px;
+}
+.userInfoEdit label {
+    margin-right: 10px;
+    margin-bottom: 0;
+ }
+.userInfoEdit select {
+    width:auto;
+    display: inline;
+    margin-right: 15px;
+}
+.telInput {
+    display: inline;
+}
+.address {
+    display: inline;
+    width: 35%;
+}
+#zipCode, #extraAddress {
+    margin: 0 5px;
+}
+
+/*            로그인 이력 모달             */
+.loginModal table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.loginModal table th {
+    height: 35px;
+    text-align: center;
+    background-color: #f6f6f6;
+    color: #585858;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.loginModal table td {
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+    text-align: center;
+}
+.userEditButtonGroup button a {
+    color: #fff;
+}
+
+/*                   회원관리 View end                      */
+
+/*                   메뉴관리 List start                      */
+ .menuDiv {
+    display: flex;
+    justify-content: center;
+}
+.treeDiv {
+    border: 1px solid #c2c2c2;
+    width: 48%;
+    display: flex;
+    justify-content: space-between;
+}
+#menuTree > ul {
+    width: 40%;
+}
+.btn-group-toggle {
+    height: 40px;
+}
+.menuInfo {
+    width: 48%;
+    padding: 30px;
+    margin:10px;
+}
+.menuInfo table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.menuInfo table th {
+    height: 35px;
+    text-align: center;
+    background-color: #8a9196da;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #8a9196;
+}
+.menuInfo table td {
+    text-align: left;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #8a9196;
+    padding: 10px 10px;
+}
+.menuInfo label {
+    padding-right: 13px;
+}
+.menuInfo input[type='text'] {
+    width: 100%;
+}
+.menuInfoTop  {
+    display: flex;
+    justify-content: space-between;
+    vertical-align: middle;
+}
+.menuInfoTop h5 {
+    margin: 4px 0;
+}
+.btnGroup button {
+    padding: 3px 25px;
+}
+/*                   메뉴접근이력 List start                      */
+.menuAccessList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.menuAccessList table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.menuAccessList table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+/*                   메뉴관리 List end                      */
+
+/*                   환경설정 - 기본설정  start                      */
+.adminSettingList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.adminSettingList table th {
+    height: 47px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.adminSettingList table td {
+    text-align: left;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.adminSettingList button {
+    float: right;
+    padding: 5px 20px;
+}
+.in-block {
+    display: inline-block;
+}
+.input80 {
+    width: 80%;
+}
+.input70 {
+    width: 70%;
+}
+.input60 {
+    width: 60%;
+}
+.input50 {
+    width: 50%;
+}
+.input40 {
+    width: 40%;
+}
+.input30 {
+    width: 30%;
+}
+.input20 {
+    width: 20%;
+}
+.input10 {
+    width: 10%;
+}
+.inputflex {
+    display: inline-block;
+}
+/*                   환경설정 - 기본설정 end                      */
+
+/*                   환경설정 - 팝업관리 start                      */
+.popupSettingList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.popupSettingList table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.popupSettingList table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.popupSettingList tr:hover {
+    background-color: #f1f1f1;
+}
+.popupRegisterView table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.popupRegisterView table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.popupRegisterView table td {
+    text-align: left;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.popupRegisterView input {
+    display: inline-block;
+}
+.registerPopupBtn {
+    display: flex;
+    justify-content: end;
+}
+
+/*                   환경설정 - 팝업관리 end                      */
+
+/*                   환경설정 - 배너관리 Start                      */
+.bannerEditDiv table {
+    width: 100%;
+    border-collapse : collapse;
+}
+    
+.bannerEditDiv table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.bannerEditDiv table td {
+    text-align: left;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+.bannerBtnGroup {
+    text-align: center;
+}
+button.btnPosition {
+    padding: 3px 15px;
+    margin: 10px 5px;
+    display: inline-block;
+    
+}
+.bannerList table {
+    width: 100%;
+    border-collapse : collapse;
+}
+.bannerList table th {
+    height: 35px;
+    text-align: center;
+    background-color: #7e8b93;
+    color: #fff;
+    font-weight: 400;
+    border: 1px solid #c2c2c2;
+}
+.bannerList table td {
+    text-align: center;
+    color: #4a4a4a;
+    font-size: 1rem;
+    box-sizing: border-box;
+    border: 1px solid #c2c2c2;
+    padding: 5px 10px;
+}
+/*                   환경설정 - 배너관리 End                      */

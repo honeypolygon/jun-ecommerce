@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>상품 등록</title>
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/images/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/lib/bootstrap/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/css/user_style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <link rel="stylesheet" th:href="@{/css/itemRegister.css}">
+</head>
+<body>
+
+<!-- 사용자 헤더 삽입 (템플릿 조각) -->
+<div th:replace="include/user-header::user-header"></div>
+
+
+<div class="container">
+    <div class="step-wrapper">
+
+        <!-- 경로 표시용 네비게이션 -->
+        <nav class="breadcrumb">
+            <a href="/" class="breadcrumb-home">
+                <!-- 홈 아이콘 -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#555" viewBox="0 0 24 24"
+                     class="icon-home">
+                    <path d="M12 3l10 9h-3v9h-6v-6h-2v6H5v-9H2z"/>
+                </svg>
+                홈
+            </a>
+            <span>&nbsp;&gt; 온라인 물품등록</span>
+        </nav>
+        <h1 class="page-title">온라인 물품등록</h1>
+
+        <!-- 각 스텝의 내용 컨테이너 -->
+        <div class="step-bar">
+            <button class="step active" data-step="1">01. 카테고리 선택</button>
+            <button class="step" data-step="2">02. 물품 및 경매 설정</button>
+            <button class="step" data-step="3">03. 배송 설정 및 등록</button>
+        </div>
+
+        <!-- 1단계: 카테고리 선택 화면 -->
+        <div class="step-contents">
+            <div class="step-content" data-step="1">
+                <h2 class="category-heading">카테고리 선택</h2>
+
+                <!-- 선택된 카테고리 경로 표시 -->
+                <div class="selected-category-box">
+                    <div class="left">
+                        <span class="label">선택한 카테고리 경로</span>
+                    </div>
+                    <div class="right">
+                        <span class="value" id="categoryPath">없음</span>
+                    </div>
+                </div>
+
+                <!-- 선택된 카테고리 ID 저장용 (서버로 전송할 데이터) -->
+                <input type="hidden" id="categoryId" value="">
+
+                <!-- カテゴリ3段階 -->
+                <div class="category-select-wrapper">
+                    <select id="parentSelect" size="7">
+                        <option value="" selected disabled hidden>- 카테고리를 선택해주세요 -</option>
+                        <option th:each="cat : ${categoryTree}"
+                                th:value="${cat.id}"
+                                th:text="${cat.categoryName}"></option>
+                    </select>
+
+                    <select id="childSelect" size="7" class="hidden">
+                        <option value="" selected disabled hidden>- 선택하세요 -</option>
+                    </select>
+
+                    <select id="grandchildSelect" size="7" class="hidden">
+                        <option value="" selected disabled hidden>- 선택하세요 -</option>
+                    </select>
+                </div>
+
+                <!-- 수수료 안내 및 다음 단계 버튼 -->
+                <div class="category-footer">
+                    <button class="open-modal fee-info-btn" data-modal="feeModal">판매 수수료 안내</button>
+                    <p class="fee-text">
+                        현재 적용된 판매 수수료 : <span id="currentFee" class="fee-rate">없음</span>
+                    </p>
+                    <div class="step-nav-buttons">
+                        <button class="btn-next next-step-btn">다음 단계 ➤</button>
+                    </div>
+
+                </div>
+
+                <!-- 유의사항 섹션: 모달로 연결됨 -->
+                <div class="caution-section">
+                    <div class="caution-title">
+                        <span class="icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a1.38 1.38 0 0 0 1.18 2h18a1.38 1.38 0 0 0 1.18-2L13.71 3.86a1.38 1.38 0 0 0-2.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12" y2="17"/>
+                            </svg>
+                        </span>
+                        <h2>물품 등록 시 유의사항</h2>
+                    </div>
+
+                    <!-- 주의사항 버튼 (각 버튼 클릭시 모달 등장) -->
+                    <div class="caution-buttons">
+                        <button class="open-modal" data-modal="warningModal">등록 금지 물품 안내</button>
+                        <button class="open-modal" data-modal="warningModal2">상품 등록 시 주의사항</button>
+                        <button class="open-modal" data-modal="warningModal3">안전한 거래 주의사항</button>
+                        <button class="open-modal" data-modal="warningModal4">자주 묻는 질문 (FAQ)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 수수료 모달: 카테고리별 수수료 정보를 보여주는 모달창 -->
+            <div id="feeModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>판매 수수료 안내(부가세포함)</h2>
+                        <button class="modal-close">×</button>
+                    </div>
+
+                    <table class="fee-table">
+                        <thead>
+                        <tr>
+                            <th>카테고리</th>
+                            <th>세부카테고리</th>
+                            <th>수수료</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>패션·의류</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>뷰티·화장품·미용</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>식품·건강</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>가전·디지털</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>홈·리빙·인테리어</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>스포츠·레저</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>자동차·공구</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>반려동물</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>도서·음반·문구</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        <tr>
+                            <td>여행·문화·티켓</td>
+                            <td>-</td>
+                            <td>9.9%</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- 경고 모달 1 -->
+            <div id="warningModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>등록 금지 물품 안내</h2>
+                        <button class="modal-close">×</button>
+                    </div>
+                    <p><strong>다음 물품은 등록이 불가하며, 위반 시 거래 취소 및 법적 책임이 발생할 수 있습니다.</strong></p>
+                    <table class="fee-table">
+                        <thead>
+                        <tr>
+                            <th>구분</th>
+                            <th>예시</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>가품, 위조품</td>
+                            <td>브랜드 짝퉁, 복제품 등</td>
+                        </tr>
+                        <tr>
+                            <td>법률 제한 품목</td>
+                            <td>의약품, 건강보조식품, 주류, 담배</td>
+                        </tr>
+                        <tr>
+                            <td>위험/불법 물품</td>
+                            <td>무기, 폭발물, 음란물</td>
+                        </tr>
+                        <tr>
+                            <td>도난품, 장물</td>
+                            <td>도난품, 장물 등</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size: 12px; color: #888;">※ 법령 및 커뮤니티 가이드 위반 시 계정 이용 제한이 있을 수 있습니다.</p>
+                </div>
+
+
+            </div>
+
+            <!-- 경고 모달 2 -->
+            <div id="warningModal2" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>상품 등록 시 주의사항</h2>
+                        <button class="modal-close">×</button>
+                    </div>
+                    <p><strong>정확한 상품 등록은 구매자 신뢰 확보와 분쟁 예방에 도움이 됩니다.</strong></p>
+                    <ul>
+                        <li>상품명, 브랜드, 상태를 정확히 입력해 주세요.</li>
+                        <li>실제 촬영한 상품 사진을 사용해 주세요.</li>
+                        <li>하자, 사용감 등 주요 정보를 솔직히 기재해 주세요.</li>
+                    </ul>
+
+                    <table class="fee-table">
+                        <thead>
+                        <tr>
+                            <th>허용 예시</th>
+                            <th>금지 예시</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>실제 상품 사진<br>정확한 브랜드명</td>
+                            <td>인터넷 검색 사진<br>허위 브랜드 명시</td>
+                        </tr>
+                        <tr>
+                            <td>하자 상세 기재</td>
+                            <td>하자 누락, 새것처럼 과장</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size: 12px; color: #888;">※ 정확한 정보 등록은 빠른 판매와 분쟁 예방에 가장 효과적입니다.</p>
+                </div>
+            </div>
+
+            <!-- 경고 모달 3 -->
+            <div id="warningModal3" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>안전한 거래를 위한 주의사항</h2>
+                        <button class="modal-close">×</button>
+                    </div>
+                    <p>
+                        온라인 거래에서는 간혹 허위 매물, 사기, 거래 분쟁 등이 발생할 수 있습니다.<br>
+                        특히 낙찰 후 미연락, 대금 미지급, 상품 미발송 등의 사례가 발생할 수 있으므로<br>
+                        다음 안내를 반드시 참고하시어 안전하고 원활한 거래를 진행해 주세요.
+                    </p>
+                    <ul style="line-height: 1.8em; margin-top: 10px;">
+                        <li>1) <strong>낙찰 후 24시간 이내</strong> 구매자와 연락하여 거래 의사를 확인해 주세요.</li>
+                        <li>2) <strong>거래는 반드시 안전결제</strong> 또는 추적 가능한 택배를 이용해 주세요.</li>
+                        <li>3) <strong>수취 후 반드시 수령확인 및 거래 완료</strong> 처리를 해주세요.</li>
+                        <li>4) <strong>문제 발생 시</strong> 고객센터를 통해 공식 절차로 해결을 요청해 주세요.</li>
+                    </ul>
+                    <p style="margin-top: 20px;">
+                        원활한 거래 진행은 판매자와 구매자 모두의 책임이며,<br>
+                        거래 신뢰도를 높이는 가장 빠른 길입니다.<br><br>
+                        플랫폼에서는 거래 안전을 위해 모니터링을 강화하고 있으며,<br>
+                        사기성 거래가 확인될 경우 관련 법령에 따라 계정 이용 제한, 법적 조치가 진행될 수 있습니다.
+                    </p>
+                    <p style="font-size: 13px; color: #888; margin-top: 15px;">
+                        (참고) 관련 법령 : 전자상거래법, 형법 등
+                    </p>
+                </div>
+            </div>
+
+            <!-- 경고 모달 4 -->
+            <div id="warningModal4" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>자주 묻는 질문 (FAQ)</h2>
+                        <button class="modal-close">×</button>
+                    </div>
+                    <p>
+                        처음 이용하시는 분들을 위해 가장 많이 문의 주시는 질문들을 안내드립니다.<br>
+                        궁금하신 내용은 아래를 참고하시고, 더 필요한 부분은 고객센터를 이용해 주세요.
+                    </p>
+                    <div style="line-height: 1.8em; margin-top: 20px;">
+                        <div style="margin-bottom: 24px;">
+                            <strong style="display:block; margin-bottom: 8px;">Q. 수수료는 언제 부과되나요?</strong>
+                            <div>A. 낙찰이 완료된 시점에만 부과됩니다. 낙찰 전에 따로 부과되는 비용은 없습니다.</div>
+                        </div>
+                        <div style="margin-bottom: 24px;">
+                            <strong style="display:block; margin-bottom: 8px;">Q. 배송비는 어떻게 하나요?</strong>
+                            <div>A. 판매자와 구매자가 직접 협의해 주세요. 상품 상세 페이지에 미리 표기하시면 더 원활합니다.</div>
+                        </div>
+                        <div style="margin-bottom: 24px;">
+                            <strong style="display:block; margin-bottom: 8px;">Q. 거래 취소는 어떻게 하나요?</strong>
+                            <div>A. 채팅 또는 고객센터를 통해 취소 요청이 가능합니다. 상황에 따라 판매자 동의가 필요할 수 있습니다.</div>
+                        </div>
+                        <div style="margin-bottom: 24px;">
+                            <strong style="display:block; margin-bottom: 8px;">Q. 거래 중 문제가 생기면?</strong>
+                            <div>A. 고객센터를 통해 공식적으로 도움을 받으실 수 있습니다. 분쟁 발생 시 빠른 대응을 위해 꼭 증빙 자료를 남겨 주세요.</div>
+                        </div>
+                    </div>
+                    <p style="font-size: 13px; color: #888; margin-top: 15px;">
+                        ※ 위 안내 외에도 궁금한 점이 있으시면 언제든 고객센터를 통해 문의해 주세요.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 스텝 2: 물품 정보 및 경매 설정 화면 -->
+            <div class="step-content hidden" data-step="2">
+                <h2 class="category-heading">물품 정보</h2>
+                <table class="form-table">
+                    <tr>
+                        <th><span class="required">*</span> 물품제목</th>
+                        <td colspan="3"><input type="text" id="title" placeholder="물품제목 입력" class="form-input full"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><span class="required">*</span> 이미지등록</th>
+                        <td colspan="3">
+                            <div class="image-upload-box">
+                                <div id="previewContainer" class="preview-area"></div>
+
+                                <span id="uploadDropText" class="upload-text">업로드할 파일을 여기에 놓습니다.</span>
+
+                                <div class="upload-actions">
+                                    <input type="file" id="imageInput" multiple hidden/>
+                                    <button class="btn" id="uploadBtn">파일첨부</button>
+                                </div>
+
+                                <p class="upload-hint">최소 1장 ~ 최대 15장 | JPG / 가로폭 1000px / 10MB 이하</p>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><span class="required">*</span>과세 여부</th>
+                        <td>
+                            <label style="margin-right: 12px;">
+                                <input type="radio" name="origin" value="국내산" checked/> 과세
+                            </label>
+                            <label>
+                                <input type="radio" name="origin" value="해외직구"/> 면세
+                            </label>
+                        </td>
+                        <th><span class="required">*</span> 물품 크기</th>
+                        <td><input type="text" id="size" placeholder="물품 크기 입력"/></td>
+                    </tr>
+                    <tr>
+                        <th><span class="required">*</span> 물품설명</th>
+                        <td colspan="3">
+                            <textarea id="descriptionEditor" name="description"></textarea>
+                        </td>
+                    </tr>
+                </table>
+
+                <h2 class="category-heading">경매설정</h2>
+
+                <table class="form-table">
+                    <tr class="compact-row">
+                        <th><span class="required">*</span> 시작가</th>
+                        <td>
+                            <div class="input-with-button">
+                                <input type="text" id="start-price" placeholder="예: 10000"/> 원
+                                <button class="info-btn">500만원 이상 물품 관련 안내</button>
+                            </div>
+                            <div id="start-price-error" style="color: red; font-size: 0.9em; margin-top: 4px;"></div>
+                        </td>
+                        <th><span class="required">*</span> 입찰단위</th>
+                        <td>
+                            <select id="bidUnit">
+                                <option>선택하세요</option>
+                                <option value="100">100원</option>
+                                <option value="200">200원</option>
+                                <option value="500">500원</option>
+                                <option value="1000">1,000원</option>
+                                <option value="2000">2,000원</option>
+                                <option value="5000">5,000원</option>
+                                <option value="10000">10,000원</option>
+                                <option value="20000">20,000원</option>
+                                <option value="50000">50,000원</option>
+                                <option value="100000">100,000원</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr class="compact-row">
+                        <th><span class="required">*</span> 경매기간</th>
+                        <td colspan="3">
+                            <select id="duration-select">
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select> 일 진행 시작
+                            <input type="date" id="start-date"/>
+                            <select id="start-hour"></select> 시
+                            <select id="start-minute"></select> 분
+                            <span style="margin-left: 12px;">종료일시: <span id="end-datetime-display"
+                                                                         style="font-weight: bold;">자동 계산됨</span></span>
+                            <input type="hidden" id="end-datetime"/>
+                        </td>
+                    </tr>
+                </table>
+                <div class="step-nav-buttons">
+                    <button class="btn-back prev-step-btn">◀ 이전 단계</button>
+                    <button class="btn-next next-step-btn">다음 단계 ➤</button>
+                </div>
+            </div>
+
+            <!-- 스텝 3: 배송 설정 화면 -->
+            <div class="step-content hidden" data-step="3">
+                <h2 class="category-heading">배송설정</h2>
+                <table class="form-table">
+                    <tr>
+                        <th><span class="required">*</span> 배송방법</th>
+                        <td>
+                            <label><input type="radio" name="deliveryMethod" value="택배" checked/> 택배</label>
+                            <label style="margin-left: 20px;"><input type="radio" name="deliveryMethod" value="우편"/>
+                                우편</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><span class="required">*</span> 비용부담</th>
+                        <td>
+                            <label><input type="radio" name="feeResponsibility" value="선택부담" checked> 선불 또는 착불(구매자 선택 부담)</label>
+                            <label><input type="radio" name="feeResponsibility" value="착불만 가능"> 착불만 가능(구매자 부담)</label>
+                            <label><input type="radio" name="feeResponsibility" value="무료"> 무료(판매자 부담)</label>
+
+                            <div class="shipping-cost-row">
+                                <div id="prepaidCostWrapper" style="display: inline-flex; align-items: center;">
+                                    선불 비용 <input type="text" id="prepaidCost"> 원
+                                </div>
+                                &nbsp;&nbsp;&nbsp;
+                                <div id="collectCostWrapper" style="display: inline-flex; align-items: center;">
+                                    착불 비용 <input type="text" id="collectCost"> 원
+                                </div>
+                            </div>
+                        </td>
+
+                    </tr>
+                    <tr>
+                        <th><span class="required">*</span> 묶음배송</th>
+                        <td>
+                            <label><input type="radio" name="mixDelivery" value="가능" checked/> 가능</label>
+                            <label style="margin-left: 20px;"><input type="radio" name="mixDelivery" value="불가능"/> 불가능</label>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="step-nav-buttons">
+                    <button class="btn-back prev-step-btn">◀ 이전 단계</button>
+                    <button id="submitBtn" class="btn-next" data-goto="3">등록 완료 ▶</button>
+                </div>
+            </div>
+
+            <!--            &lt;!&ndash; 스텝 4: 최종 확인 화면 &ndash;&gt;-->
+            <!--            <div class="step-content hidden" data-step="4">-->
+            <!--                <h2 class="category-heading">등록 내용 확인</h2>-->
+
+            <!--                <div class="confirm-section">-->
+            <!--                    <h3>상품명</h3>-->
+            <!--                    <p id="confirm-title"></p>-->
+
+            <!--                    <h3>카테고리</h3>-->
+            <!--                    <p id="confirm-category"></p>-->
+
+            <!--                    <h3>설명</h3>-->
+            <!--                    <div id="confirm-description"></div>-->
+
+            <!--                    <h3>가격</h3>-->
+            <!--                    <p id="confirm-price"></p>-->
+
+            <!--                    <h3>배송 정보</h3>-->
+            <!--                    <p id="confirm-delivery"></p>-->
+
+            <!--                    <h3>이미지</h3>-->
+            <!--                    <div id="confirm-images" class="preview-area"></div>-->
+            <!--                </div>-->
+
+            <!--                <div class="step-nav-buttons">-->
+            <!--                    <button class="btn-back prev-step-btn">◀ 수정하기</button>-->
+            <!--                    <button class="btn-next" id="finalSubmitBtn">최종 등록</button>-->
+            <!--                </div>-->
+            <!--            </div>-->
+
+        </div>
+    </div>
+</div>
+</div>
+
+<div th:replace="include/user-footer::user-footer"></div>
+
+<script th:src="@{/lib/jquery/jquery.min.js}"></script>
+<script th:src="@{/lib/bootstrap/js/bootstrap.min.js}"></script>
+<script src="https://cdn.tiny.cloud/1/ob9wjsu27rx0xebkrx4e75ca4rkqoikmr445prns70hlt3uz/tinymce/6/tinymce.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    window.categoryTree = /*[[${categoryTree}]]*/ [];
+    console.log("categoryTree", window.categoryTree);
+    /*]]>*/
+</script>
+
+<script src="/js/itemRegister.js"></script>
+
+</body>
+</html>

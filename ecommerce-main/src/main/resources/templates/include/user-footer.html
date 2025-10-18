@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!--       사용자 공통 footer start        -->
+    <th:block th:fragment="user-footer">
+
+        <footer class="footer">
+            <div class="container footer_inner">
+                <div class="footer_left">
+                    <div class="main-logo">
+                        <a th:href="@{/}">
+                            <img th:src="@{/images/logo_white.png}" alt="로고">
+                        </a>
+                    </div>
+                    <!-- <ul class="footer-sns__list mo-show">
+                        <li>
+                            <a href="https://www.instagram.com/kobay_auction/">
+                                <img src="/kobay/images/common/sns_instagram.png" alt="instagram">
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.facebook.com/kobay.co.kr/">
+                                <img src="/kobay/images/common/sns_facebook.png" alt="facebook">
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://blog.naver.com/e_kobay">
+                                <img src="/kobay/images/common/sns_blog.png" alt="blog">
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.youtube.com/channel/UCg6uMcIxEO-S5IOqSJ4txQw">
+                                <img src="/kobay/images/common/sns_youtube.png" alt="youtube">
+                            </a>
+                        </li>
+                    </ul> -->
+                    <ul class="footer-info__list">
+                        <li>
+                            <a href="#" target="_blank">회사소개</a>
+                        </li>
+                        <li>
+                            <a th:href="@{/user/agree}">이용약관</a>
+                        </li>
+                        <li>
+                            <a th:href="@{/user/privacy}" class="privacy">개인정보취급방침</a>
+                        </li>
+                        <li class="mo-br"></li>
+                        <li>
+                            <a href="#">이메일무단수집거부</a>
+                        </li>
+                        <li>
+                            <a href="#">고객센터</a>
+                        </li>
+                    </ul>
+                    <address class="company-info__wrap">
+                        <div class="company-info__row">
+                            <dl>
+                                <dt>상호명:&nbsp;</dt>
+                                <dt>[[${companyInfo.siteName}]]</dt>
+                            </dl>
+                            <dl class="mo-line">
+                                <dt>대표이사:&nbsp;</dt>
+                                <dd>[[${companyInfo.rprsvName}]]</dd>
+                            </dl>
+                            <span class="mo-br"></span>
+                            <dl>
+                                <dt>주소:&nbsp;</dt>
+                                <dd>[[${companyInfo.address}]]</dd>
+                            </dl>
+                        </div>
+                        <div class="company-info__row">
+                            <dl>
+                                <dt>Tel:&nbsp;</dt>
+                                <dd>[[${companyInfo.tel}]]</dd>
+                            </dl>
+                            <dl class="mo-line">
+                                <dt>Fax:&nbsp;</dt>
+                                <dd>[[${companyInfo.faxTel}]]</dd>
+                            </dl>
+                            <span class="mo-br"></span>
+                            <dl>
+                                <dt>Email:&nbsp;</dt>
+                                <dd>[[${companyInfo.email}]]</dd>
+                            </dl>
+                        </div>
+                        <div class="company-info__row">
+                            <dl class="mo-line">
+                                <dt>사업자 등록번호:&nbsp;</dt>
+                                <dd>[[${companyInfo.bzmnNum}]]</dd>
+                            </dl>
+                            <span class="mo-br"></span>
+                            <dl>
+                                <dt>통신판매업 신고번호:&nbsp;</dt>
+                                <dd>[[${companyInfo.marketingCode}]]</dd>
+                            </dl>
+                        </div>
+                    </address>
+                    <div class="copyright__wrap pc-show">
+                        <p class="copyright-info">(주)Bidly는 통신판매중개자로서 (주)Bidly는 매도인인 경우를 제외하고<br>사이트 상에 등록된 모든 상품과 그 내용에 대하여 책임을 지지 않습니다.</p>
+                        <p class="copyright">Copyright© 1999, bidly, Inc All rights reserved.</p>
+                    </div>
+                </div>
+    
+                <div class="footer_right">
+                    <ul class="footer-sns__list pc-show">
+                        <li>
+                            <a href="#" target="_blank"><!-- 인스타그램 -->
+                                <i class="ri-instagram-line"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" target="_blank"><!-- 페이스북 -->
+                                <i class="ri-facebook-circle-fill"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" target="_blank"><!-- 카카오톡 -->
+                                <i class="ri-kakao-talk-fill"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" target="_blank"><!-- 유튜브 -->
+                                <i class="ri-youtube-fill"></i>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="footer-cs__wrap">
+                        <p class="footer-cs__title"><a href="/kobay/customer/customer.do">고객센터</a></p>
+                        <p class="cs-info__text mo-show">(정확한 상담을 위해 통화내용이 저장됩니다. )</p>
+                        <ul class="cs-info__list">
+                            <li>데일리경매: [[${companyInfo.dailyTel}]] (평일 [[${companyInfo.dailyServiceTime}]])</li>
+                            <li>삶의흔적경매: [[${companyInfo.pastTel}]] (평일 [[${companyInfo.pastServiceTime}]])</li>
+                            <li>주말 및 공휴일은 휴무 입니다. (점심 12:00 ~ 13:00)</li>
+                        </ul>
+                        <p class="cs-info__text pc-show">(정확한 상담을 위해 통화내용이 저장됩니다. )</p>
+                    </div>
+                    <div class="copyright__wrap mo-show">
+                        <p class="copyright-info">(주)Bidly는 통신판매중개자로서 (주)Bidly는 매도인인 경우를 제외하고<br>사이트 상에 등록된 모든 상품과 그 내용에 대하여 책임을 지지 않습니다.</p>
+                        <p class="copyright">Copyright© <a href="https://dev.kobay.co.kr" style="color: var(--color--gray);">1999</a>, bidly, Inc All rights reserved.</p>
+                    </div>
+                </div>
+            </div>
+            
+        </footer>
+    </th:block>
+    <!--       사용자 공통 footer end        -->
+</body>
+</html>

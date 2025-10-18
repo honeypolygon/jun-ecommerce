@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <aside class="aside" th:fragment="user-mypage">
+        <!-- user mypage aside -->
+        <div class="container mt-5">
+            <h2 class="mb-4">마이페이지</h2>
+            <div class="list-group">
+                <!-- <a class="list-group-item list-group-item-action" th:href="@{/user/mypage/firstMypage}"></a> -->
+                <a class="list-group-item list-group-item-action" th:href="@{/user/mypage/firstMypage}">마이페이지 홈</a>
+                <a class="list-group-item list-group-item-action" th:href="@{/user/mypage/myWishlist}">관심물품</a>
+                <a class="list-group-item list-group-item-action" th:href="@{/user/mypage/rectify}">개인정보수정</a>
+                <a class="list-group-item list-group-item-action" th:href="@{/user/mypage/newPassword}">비밀번호변경</a>
+                <a class="list-group-item list-group-item-action" th:href="@{/user/mypage/withdraw}">탈퇴하기</a>
+            </div>
+        </div>
+    </aside>
+</body>
+</html>

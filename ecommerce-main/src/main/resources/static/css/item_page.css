@@ -1,0 +1,653 @@
+*{
+  box-sizing: border-box;
+}
+
+
+.container{
+  width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 20px;
+}
+
+a{
+  color: #222;
+  text-decoration: none;
+}
+a:hover{
+  color: #222;
+  text-decoration: none;
+}
+
+.breadcrumb{
+  background-color: #fff;
+  margin-left: -15px;
+  margin-bottom: 10px;
+}
+.breadcrumb a, .home-icon{
+  color: #777;
+  font-size: 14px;
+  text-decoration: none;
+}
+.breadcrumb-item + .breadcrumb-item::before {
+  content: none !important;
+}
+
+.title{  
+  font-size: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid black;
+  font-weight: 600;
+}
+
+
+/***  경매박스   *****/
+.imagebox {
+width: 350px;
+margin: 0 auto;
+}
+
+.slide {
+margin: 50px auto 20px auto;
+width: 350px;
+height: 400px;
+overflow: hidden;
+position: relative;
+}
+
+.slide-images {
+display: flex;
+height: 100%;
+transition: transform 0.5s ease;
+}
+
+.slide-images li {
+flex: 0 0 350px; /* 슬라이드 영역과 같은 너비 */
+display: flex;
+padding: 0;
+margin: 0;
+}
+
+.slide-images img {
+display: block;
+margin: 0 auto;
+width: 100%;
+height: 100%;
+object-fit: contain;
+}
+
+.subImage {
+width: 500px;
+height: 120px;
+margin: 0 auto;
+justify-content: center;
+align-items: center;
+display: flex;
+gap: 5px;
+}
+
+.subImage i {
+font-size: 30px;
+cursor: pointer;
+}
+
+.subImage img {
+margin: 0 5px;
+width: 60px;
+height: 60px;
+object-fit: contain;
+border: 2px solid transparent;
+cursor: pointer;
+}
+
+.productBox{
+  padding-bottom: 10px;
+}
+.innerbid{
+  padding-top: 50px;
+}
+.currentPrice{
+  font-size: 21px;
+  margin-left: 34px;
+  margin-bottom: 20px;  
+
+}
+.currentPrice span{
+  font-size: 31px;
+  margin-left: 80px;
+  font-weight: 500;
+}
+.totalPrice{
+  font-weight: 500;
+  font-size: 16px;
+}
+.table{
+  border-radius: 10px;
+  font-size: 15px;
+  margin-left: 15px;
+}
+.table th, 
+.table td {
+  vertical-align: middle;
+}
+.table th, 
+.table td {
+border: none !important; 
+padding: 10px 20px;  
+line-height: 1.4;
+color:#777;
+font-weight: 400;
+text-align: left;
+}
+
+.table tr td a{
+color: #777;
+}
+.table td{
+  color: #222;   
+}
+
+.hopePrice{
+  text-align: right;  
+  border: 1px solid #ddd;
+  padding: 5px;
+  border-radius: 5px;
+  display: inline-block; 
+}
+.hopePrice th{
+  line-height: 5px;
+}
+
+.bidtimeTr td {
+  vertical-align: middle;
+}
+
+.bidtime {
+  display: inline-block;
+  font-weight: 700;
+  color: #222;
+  font-size: 17px;
+  position: relative;
+  top: 2px;  /* 필요시 3px까지 */
+}
+.decrease{
+  background-color: #c2c0c0;
+  border: 1px solid #ddd;
+  display: inline-flex; /* flex로 바꾸기 */
+  align-items: center;   /* 수직 중앙 정렬 */
+  justify-content: center; /* 수평 중앙 정렬 */
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  font-size: 20px;
+  margin-right: 5px;
+}
+.increase{
+  background-color: #c2c0c0;
+  border: 1px solid #ddd;
+  display: inline-flex; /* flex로 바꾸기 */
+  align-items: center;   /* 수직 중앙 정렬 */
+  justify-content: center; /* 수평 중앙 정렬 */
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  font-size: 20px;
+  margin-left: 5px;  
+}
+.bidbox{
+  z-index: 50px;
+  width: 540px;
+  height: 500px;
+  background-color: #fafafa;
+  border-radius: 10px;
+}
+.bid{
+  background-color: #222;
+  border: none;
+  color: #fff;
+  width: 480px;
+  height: 45px;
+  text-align: center;
+  margin-left: 30px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+.deliInfo{
+  width: 235px;
+  height: 45px;
+  text-align: center;
+  margin-left: 30px;
+  background-color: #d9d9d9;
+  border: none;
+  border-radius: 5px;
+}
+.wishlist-btn{
+  width: 235px;
+  height: 45px;
+  text-align: center;
+  margin-left: 6px;
+  background-color: #d9d9d9;
+  border: none;
+  border-radius: 5px;
+}
+.ri-heart-fill{
+
+color: #c0c0c0;
+}
+.colorHeart{
+color: #f53743;
+}
+
+/***********  상품 설명  *********/
+.pdImageBox{
+  display: flex;
+  flex-direction: column;
+  width: 1140px;
+}
+.pdImageBox img{
+width: 900px;
+height: 700px;
+object-fit: contain;
+margin:0 auto;
+}
+.tableBox{
+  width: 1140px;
+}
+table{
+  width: 1140px;
+  text-align: center;
+  font-size: 14px; 
+}
+table td{
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.product-description{
+  width:800px;
+}
+
+/****** 상품정보, 물품문의  ******/
+.questNav {
+  display: flex;
+  margin-top: 100px;
+  width: 1140px;
+}
+.question{
+  border:1px solid #222 ;
+  border-bottom: none;
+}
+.recipt{
+  border:1px solid #ddd ;
+  border-bottom-color:#222 ;
+}
+
+.blank{
+  border-bottom: 1px solid #222 ;
+  display: flex;
+  justify-content: center;
+  align-items: center;     
+  box-sizing: border-box; 
+  width:760px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.question, .recipt {
+  display: flex;
+  justify-content: center;
+  align-items: center;     
+  box-sizing: border-box; 
+  width:190px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.subQuesion{
+  border:1px solid #ddd ;
+  border-bottom-color: #222;
+}
+.subRecipt{
+  border:1px solid #222;
+  border-bottom: none;
+}
+
+.btn-question{
+  width: 90px;
+  height: 32px;
+  font-size: 14px;
+  float: right;
+  margin-right: -30px;
+  margin-top: 30px;
+  color: #fff;
+  background-color: #40aa82;
+  border: none;
+
+}
+.pen{
+  font-size: 16px;
+}
+/******  반품/영수증    *********/
+.explainBox{
+  font-size: 14px;
+}
+.checkIcon{
+  font-size: 20px;
+  margin-right: 5px;
+}
+.explainBox ul li{
+  list-style-type: decimal;
+}
+
+.pathImage{
+  text-align: center;
+}
+/***  판매자 정보 ****/
+.sellerInfo{
+  width: 1140px;
+  margin-bottom: 100px;
+}
+.sellerTitle{
+  display: flex;
+  width: 1140px;
+  height: 50px;
+  font-size: 16px;
+  background-color:#e4e4e4 ;
+  background-image:linear-gradient(-45deg,#cbcbcb, #cbcbcb 25%, transparent 25%,transparent 50%, #cbcbcb 50%, #cbcbcb 75%, transparent 75%, transparent);
+  background-size: 5px 5px;
+}
+.sellerTitleText{
+  display: inline-block;
+  text-align: center;
+  line-height: 50px;  
+  padding-left: 10px;
+  
+}
+.bookmark{
+  padding: 0 5px;
+  font-size: 30px;
+  height: 50px;
+  width: 50px;
+  text-align: center;
+  line-height: 50px; 
+  background-color: #474747; 
+  color: #fff;
+}
+.sellerTitleExplain{
+  margin-top: 30px;
+  width: 1140px;
+  height: 150px;
+  border: 1px solid #ddd;
+}
+.firstExplain{
+  width: 1140px;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-bottom: 1px dashed #ddd;
+}
+.secondExplain{
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-top: none;
+}
+
+/**********  모달창   ************/
+.modal {
+display: none;
+position: fixed;
+z-index: 99;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0,0,0,0.5);
+}
+.modal-content{
+background-color: white;
+margin: 5% auto;
+padding: 20px;
+width: 40%;
+border-radius: 5px;
+box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/**** 입찰 기록 모달 (개별)  ****/
+.bidHistoryModal-content{
+background-color: white;
+margin: 5% auto;
+padding: 20px;
+width: 40%;
+border-radius: 5px;
+box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+max-height: 80vh;
+overflow-y: auto;
+padding-bottom: 40px; /* 페이지네이션 공간 확보 */
+
+} 
+
+.bidHistoryModal-content >div{
+font-size: 20px;
+color: #fff;
+padding: 15px;
+background-color: #222;
+margin-bottom: 30px;
+}
+/*******/
+
+.close-btn{
+float: right;
+margin-top: -5px;
+font-size: 24px;
+font-weight: bold;
+cursor: pointer;
+color: #fff !important;
+}
+.modal-content >div{
+font-size: 20px;
+color: #fff;
+padding: 15px;
+background-color: #222;
+margin-bottom: 30px;
+}
+.bidHistory{
+width: 100%;
+height: 100%;
+}
+.bidHistory thead{
+border-top: 1px solid #222;
+margin-top: 20px;
+}
+
+/* 입찰하기 버튼 모달 */
+.bidmodal-content{
+  color: #222;
+  background-color: white;
+  font-size: 14px;
+  margin: 5% auto;
+  padding: 40px 34px;
+  width: 40%;
+  border-radius: 5px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+.bidModalTitle{
+  font-size: 20px;
+  color: #fff;
+  padding: 15px;
+  background-color: #222;
+  margin-bottom: 30px;
+}
+
+.bidmodal-content div span{
+  font-weight: bold;
+  color: #222;
+}
+
+.bidModalHopePrice{
+  background-color: #fafafa;
+  text-align: center;
+  border: 1px solid #bbbbbb;
+  border-radius: 5px;
+  padding: 16px 0;
+  margin: 20px 0;
+  font-weight: bold;
+  color: #222;
+}
+.bidModalButton{
+  margin-top: 20px;
+  text-align: center;
+}
+.bidmodal-content button{
+  padding: 4px 12px;
+  margin: 0 2px;
+  border: none;
+}
+.bidbtn{
+  background-color: #222;
+  color: #fff;
+}
+.cancelbtn{
+  background-color: #eee;
+  color: #777;
+}
+
+/***** 배송정보 모달  *****/
+.delimodal{
+width: 80%;
+height: 100%;
+
+margin-left: auto;
+margin-right: auto;
+}
+.delimodal tbody tr th {
+  border-bottom: 1px solid #ddd;
+  border-top:1px solid #222;
+}
+.delimodal tbody tr td{
+  border-top: 1px solid #222;
+}
+
+/***** 문의하기 모달  *****/
+.questModal{
+width: 100%;
+height: 100%;
+
+margin-left: auto;
+margin-right: auto;
+}
+.questModal tbody tr th {
+  border-bottom: 1px solid #ddd;
+  border-top:1px solid #222;
+  background-color: #f5f5f5;
+}
+.questModal tbody tr td{
+  border-top: 1px solid #222;  
+  padding: 10px;
+}
+.questModal tbody tr td label{
+  height: 10px;
+  margin-right: 15px;
+  justify-content: center;
+  align-items: center;
+}
+
+.question-btn{
+background-color: #fff !important;
+margin-left: auto;
+margin-right: auto;
+height: 10px;
+}
+.question-btn1{
+ color: #fff;
+ background-color: #222;
+ font-size: 14px;
+ padding: 5px 10px;
+ border:none
+}
+.question-btn2{
+  color: #222;
+  background-color: #ddd;
+  font-size: 14px;
+  padding: 5px 10px;
+
+  border:none
+}
+[type="radio"] {
+  accent-color: #222;
+}
+
+/**** 입찰기록 모달 페이지네이션  *****/
+#bidPagination {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+#bidPagination li a {
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  background-color: white;
+  color: black;
+}
+
+#bidPagination li a.act {
+  background-color: #222;
+  color: white;
+  font-weight: bold;
+}
+/****  버튼 색     ****/
+.btn-gray{
+  background-color: #ddd;
+  color: red;
+  font-weight: bold;
+  border: none;
+}
+/********* 썸네일 슬라이드 css *******/
+.subImage-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.subImage-viewport {
+  width: 280px; /* 보이는 영역 */
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.subImage-track {
+  display: flex;
+  transition: transform 0.3s ease;
+}
+
+.subImage-track img {
+  margin: 0 5px;
+}
+
+.thumb-left, .thumb-right {
+  position: static;
+  font-size: 45px;
+  cursor: pointer;
+  z-index: 10;
+  color: #888888;
+
+}
+
+.thumb-left {
+  left: 100px;
+}
+
+.thumb-right {
+  right: 100px;
+}

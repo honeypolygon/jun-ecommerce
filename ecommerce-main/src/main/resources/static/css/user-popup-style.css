@@ -1,0 +1,13 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css");
+@import url("https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css");
+
+
+.popupBtnGroup {
+    display: flex;
+    justify-content: space-between;
+}
+.no-border-on-active.active,
+.no-border-on-active:active {
+    border: none !important;
+    box-shadow: none !important;
+}

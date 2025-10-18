@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly 물품문의 리스트</title>
+<link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico"/>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"><!-- datepicker css -->
+<link rel="stylesheet" href="/css/admin_style.css"/>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/lib/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> <!-- datepicker js -->
+<script src="https://npmcdn.com/flatpickr/dist/l10n/ko.js"></script> <!-- datepicker 한글지원 -->
+<script src="/js/admin_main.js"></script>
+
+</head>
+    <body>
+        <div th:replace="~{/include/admin-header::admin-header}"></div>
+        
+        <div class="admin-container">
+        <h4>물품문의</h4>
+        
+        <form id="inquiryListForm" name="inquiryListForm">
+            <input type="hidden" id="offset" name="offset" th:value="${searchDTO.offset}"/>
+            <input type="hidden" id="currentPage" name="currentPage" th:value="${searchDTO.currentPage}"/>
+            <input type="hidden" id="totalPages" name="totalPages" th:value="${totalPages}"/>
+            <input type="hidden" id="totalCount" name="totalCount" th:value="${totalCount}"/>
+            
+            <div class="searchArea">
+                <table>
+                    <colgroup>
+                        <col width="15%"/>
+                        <col width="35%">
+                        <col width="15%"/>
+                        <col width="35%">
+                    </colgroup>
+                    <!-- <tr>
+                        <th>진행구분</th>
+                        <td colspan="3">
+                            <input type="radio" id="checked_0" name="searchProgress" value="0" checked/> <label for="checked_0" class="form-check-label">전체</label>
+                            <input type="radio" id="checked_1" name="searchProgress" value="1"/> <label for="checked_1" class="form-check-label">진행</label>
+                            <input type="radio" id="checked_2" name="searchProgress" value="2"/> <label for="checked_2" class="form-check-label">마감</label>
+                            <input type="radio" id="checked_3" name="searchProgress" value="3"/> <label for="checked_3" class="form-check-label">입금완료</label>
+                            <input type="radio" id="checked_4" name="searchProgress" value="4"/> <label for="checked_4" class="form-check-label">종결</label>
+                        </td>
+                    </tr> -->
+                    <tr>
+                        <th>문의기간</th>
+                        <td colspan="3">
+                            <!-- <select id="searchDate" name="searchDate" class="form-select">
+                                <option value="receiptDate" th:selected="${searchDTO.searchDate} == 'receiptDate'">접수일</option>
+                                <option value="closingDate" th:selected="${searchDTO.searchDate} == 'closingDate'">마감일</option>
+                            </select> -->
+                            <!-- 시작일 <input type="text" id="searchStartDtm" value="" class="form-control dateInput"/>&nbsp;&nbsp;&nbsp;~&nbsp;&nbsp;&nbsp; 
+                            종료일 <input type="text" id="searchEndDtm" value="" class="form-control dateInput"/> -->
+                            <input type="text" id="datePicker1" name="searchStartDate" class="form-control dateInput" th:value="${searchDTO.searchStartDate}" style="width: 10%"/>&nbsp;&nbsp;&nbsp;~&nbsp;&nbsp;&nbsp; 
+                            <input type="text" id="datePicker2" name="searchEndDate" class="form-control dateInput" th:value="${searchDTO.searchEndDate}" style="width: 10%" />
+                            <button type="button" class="btn btn-danger" th:onclick="resetDate();">기간초기화</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>카테고리</th>
+                        <td>
+                            <select id="cate1" name="searchCategory1" class="form-select">
+                                <option value="">전체</option>
+                            </select>
+                            &gt;
+                            <select id="cate2" name="searchCategory2" class="form-select">
+                                <option value="">전체</option>
+                            </select>
+                            &gt;
+                            <select id="cate3" name="searchCategory3" class="form-select">
+                                <option value="">전체</option>
+                            </select>
+                        </td>
+                        <th>검색어
+                        </th>
+                        <td>
+                            <select id="searchKey" name="searchKey" class="form-select searchKey">
+                                <option value="" th:selected="${searchDTO.searchKey} == ''">전체</option>
+                                <option value="1" th:selected="${searchDTO.searchKey} == '1'">문의작성자</option>
+                                <option value="2" th:selected="${searchDTO.searchKey} == '2'">문의제목</option>
+                                <option value="3" th:selected="${searchDTO.searchKey} == '3'">문의내용</option>
+                            </select>
+                            <input type="text" id="searchWord" name="searchWord" th:value="${searchDTO.searchWord}" class="form-control wordInput"/>
+                            <button type="submit" class="btn btn-primary" th:onclick="searchInquiry();">검색</button>
+                            <button type="button" class="btn btn-danger" th:onclick="searchInquiryListReset();">초기화</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </form>
+
+        <div class="productInquiryListArea mt-5">
+            <span class="totalCount">전체게시글 : <b th:text="${totalCount}"></b></span>
+            <table class="mt-2 mb-4">
+                <colgroup>
+                    <col width="2%"> <!-- 체크박스 -->
+                    <col width="5%"> <!-- 번호 -->
+                    <col width="10%"> <!-- 출품코드(상품명) -->
+                    <col width="10%"> <!-- 이미지 -->
+                    <col width="15%"> <!-- 문의제목 -->
+                    <col width="20%"> <!-- 문의내용 -->
+                    <col width="5%"> <!-- 문의유형 -->
+                    <col width="5%"> <!-- 문의형식 -->
+                    <col width="5%"> <!-- 작성자 -->
+                    <col width="7%"> <!-- 작성일시 -->
+                    <col width="5%"> <!-- 모달버튼 -->
+                </colgroup>
+                <tr>
+                    <th><input type="checkbox" name="allCheck" id="allCheck" th:onclick="allSecelted();"></th>
+                    <th>번호</th>
+                    <th>출품코드 (물품명)</th>
+                    <th>이미지</th>
+                    <th>문의제목</th>
+                    <th>문의내용</th>
+                    <th>문의유형</th>
+                    <th>문의형식</th>
+                    <th>작성자</th>
+                    <th>작성일시</th>
+                    <th>답변</th>
+                </tr>
+                <tr th:if="${#lists.size(inquiryList) > 0}" th:each="data : ${inquiryList}">
+                    <td>
+                        <input type="checkbox" name="allCheck" th:id="'list_' + ${data.id}"/>
+                    </td>
+                    <td th:text="${data.rnum}"></td>
+                    <td>
+                        <span th:text="${data.category_path}"></span><br/>
+                        <span th:text="${data.productCode}" class="text-primary"></span><br/>
+                        <span th:text="${data.productTitle}" class="txt-bold"></span>
+                    </td>
+                    <td>
+                        <img th:src="${data.image_url}" th:alt="${data.filename}" height="100"/>
+                    </td>
+                    <td class="text-start" th:text="${#strings.abbreviate(data.title, 40)}"></td>
+                    <td class="text-start" th:text="${#strings.abbreviate(data.content, 40)}"></td>
+                    <td>
+                        <th:block th:if="${data.inquiryType == '상품'}">
+                            <i class="ri-archive-line" style="font-size: 18px;"></i>
+                        </th:block>
+                        <th:block th:if="${data.inquiryType == '배송'}">
+                            <i class="ri-truck-line" style="font-size: 18px;"></i>
+                        </th:block>
+                        <span th:text="${data.inquiryType}"></span>
+                    </td>
+                    <td th:text="${data.inquiryForm}"></td>
+                    <td th:text="|${data.userId} &lpar;${data.userName}&rpar;|"></td>
+                    <td th:text="${#temporals.format(data.createDtm, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    <td>
+                        <!-- <button type="button" class="btn btn-success btn-question" 
+                            th:onclick="openQuestionPopup([[${data.id}]]);"
+                            >
+                            답변달기
+                        </button> -->
+                        <button type="button" class="btn btn-success btn-question" 
+                            data-bs-toggle="modal" 
+                            th:attr="
+                                data-bs-target='#questionModal-' + ${data.id}
+                                , data-id=${data.id}
+                                , data-title=${data.title}
+                                , data-content=${data.content}
+                                , data-createdtm=${#temporals.format(data.createDtm, 'yyyy-MM-dd HH:mm:ss')}
+                                , data-userid=${data.userId}
+                                , data-username=${data.userName}"
+                            >
+                            답변달기
+                        </button>
+                    </td>
+                </tr>
+
+            </table>
+
+            <!-- 리스트가 있는 경우만 pagination 노출 -->
+            <th:block th:if="${totalCount > 0}">
+                 <div th:replace="~{/include/admin-paging :: admin-paging}"></div>
+            </th:block>
+        </div>
+
+        </div>
+
+        <!-- 물품문의 모달 -->
+        <div th:each="subData : ${inquiryList}" class="modal fade questionModal" 
+            th:id="'questionModal-' + ${subData.id}" 
+            tabindex="-1" 
+            aria-labelledby="exampleModalLabel" 
+            aria-hidden="true"
+            th:fragment="inquiryReplyView">
+            <div class="modal-dialog modal-xl modal-dialog-centered" th:with="inquirySeq=${subData.id}">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="loginModalLabel">
+                        [<span id="modalTitleMain"></span>] 문의 답변
+                         <!-- <span th:text="${iquiryInfo.title}"></span> -->
+                    </h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="inquiryReplyForm" name="inquiryReplyForm">
+                        <table class="mb-3">
+                            <colgroup>
+                                <col width="15%">
+                                <col width="35%">
+                                <col width="15%">
+                                <col width="35%">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>제목</th>
+                                    <td colspan="3" class="text-start">
+                                        <span id="modalTitle"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>작성자</th>
+                                    <td>
+                                        <span id="modalUserId"></span>
+                                        &nbsp;&lpar;<span id="modalUserName"></span>&rpar;
+                                    </td>
+                                    <th>작성일시</th>
+                                    <td>
+                                        <span id="modalCreateDtm"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>문의내용</th>
+                                    <td colspan="3" class="text-start p-4">
+                                        <span id="modalContent"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th colspan="4" class="txt-bold">답변</th>
+                                </tr>
+                            </thead>
+                            <tbody th:id="'popup-content-' + ${inquirySeq}"  th:fragment="bbb">
+                                <tr th:each="subReply : ${replyList}">
+                                    <th:block th:if="${inquirySeq == subReply.inquirySeq}">
+                                        <th>
+                                            <span th:text="${subReply['userName']}"></span><br/>
+                                            &lpar;<span th:text="${#temporals.format(subReply.createDtm, 'yyyy-MM-dd HH:mm:ss')}"></span>&rpar;
+                                        </th>
+                                        <td colspan="3" class="p-4">
+                                            <div class="text-start" id="replyContentArea">
+                                                <span th:text="${subReply.replyContent}"></span>
+                                                <button type="button" class="btn btn-danger me-3" style="float: right;" th:onclick="deleteReply([[${inquirySeq}]], [[${subReply.id}]]);">삭제</button>
+                                            </div>
+                                        </td>
+                                    </th:block>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <th>답변</th>
+                                <td colspan="3" class="p-2" id="saveReplyForm">
+                                    <input type="hidden" th:id="'modalInquiryId_' + ${subData.id}" name="id" />
+                                    <textarea class="form-control replyArea" th:id="'replyContent_' + ${subData.id}" rows="2"></textarea>
+                                    <button type="button" class="btn btn-primary mt-2" th:onclick="saveInquiryReply([[${subData.id}]]);">저장</button>
+                                </td>
+                            </tr>
+                        </tfoot>
+                        </table>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+
+            const questionModal = document.getElementById("questionModal");
+
+            document.addEventListener("show.bs.modal", function(e) {
+                const button = e.relatedTarget; // 누른 버튼
+
+                let target = button.getAttribute("data-bs-target");
+                let targetModal = document.querySelector(target);
+
+                const id = button.getAttribute('data-id');
+                const title = button.getAttribute('data-title');
+                const content = button.getAttribute('data-content');
+                const createDtm = button.getAttribute('data-createdtm');
+                const userId = button.getAttribute('data-userid');
+                const userName = button.getAttribute('data-username');
+
+                // 모달 안에 값 세팅
+                targetModal.querySelector('#modalInquiryId_' + id).value = id;
+                targetModal.querySelector('#modalTitleMain').textContent = title;
+                targetModal.querySelector('#modalTitle').textContent = title;
+                targetModal.querySelector('#modalContent').textContent = content;
+                targetModal.querySelector('#modalCreateDtm').textContent = createDtm;
+                targetModal.querySelector('#modalUserId').textContent = userId;
+                targetModal.querySelector('#modalUserName').textContent = userName;
+                targetModal.querySelector('.replyArea').id = "replyContent_" + id;
+                targetModal.querySelector('.replyArea').name = "replyContent";
+
+            });
+
+            const categoryList = [[${categoryList}]];
+            const categories = JSON.parse(categoryList);
+            let cateData1 = [[${searchDTO.searchCategory1}]];
+            let cateData2 = [[${searchDTO.searchCategory2}]];
+            let cateData3 = [[${searchDTO.searchCategory3}]];
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const cate1 = document.getElementById("cate1");
+                const cate2 = document.getElementById("cate2");
+                const cate3 = document.getElementById("cate3");
+
+                // 초기화면 진입시 검색테이블 첫번째 카테고리 불러오기
+                let firstDepth = categories.filter((cate) => cate.refId === 0);
+                
+                firstDepth.forEach(cate => {
+                    const option = document.createElement("option");
+                    option.value = cate.id;
+                    option.textContent = cate.categoryName;
+                    if(String(cate.id) == String(cateData1)) {
+                        option.selected = true;
+                    }
+                    cate1.appendChild(option);
+                });
+
+                let selectedFirstValue = parseInt(cate1.value);
+                let secondDepth = categories.filter(cate => cate.refId === selectedFirstValue);
+
+                secondDepth.forEach(cate => {
+                    const option = document.createElement("option");
+                    option.value = cate.id;
+                    option.textContent = cate.categoryName;
+                    if(String(cate.id) == String(cateData2)) {
+                        option.selected = true;
+                    }
+                    cate2.appendChild(option);
+                });
+
+                let selectedSecondValue = parseInt(cate2.value);
+                let thirdDepth = categories.filter(cate => cate.refId === selectedSecondValue);
+
+                thirdDepth.forEach(cate => {
+                    const option = document.createElement("option");
+                    option.value = cate.id;
+                    option.textContent = cate.categoryName;
+                    if(String(cate.id) == String(cateData3)) {
+                        option.selected = true;
+                    }
+                    cate3.appendChild(option);
+                });
+
+                // 카테고리1 선택시 카테고리2 불러오기
+                cate1.addEventListener("change", function() {
+                    cate2.innerHTML = "<option value=''>전체</option>";
+                    cate3.innerHTML = "<option value=''>전체</option>";
+
+                    let selectedValue = parseInt(cate1.value);
+                    let secondDepth = categories.filter(cate => cate.refId === selectedValue);
+
+                    secondDepth.forEach(cate => {
+                        const option = document.createElement("option");
+                        option.value = cate.id;
+                        option.textContent = cate.categoryName;
+                        cate2.appendChild(option);
+                    });
+                });
+
+                // 카테고리2 선택시 카테고리3 불러오기
+                cate2.addEventListener("change", function() {
+                    cate3.innerHTML = "<option value=''>전체</option>";
+                    let selectValue = parseInt(cate2.value);
+                    let thirdDepth = categories.filter(cate => cate.refId === selectValue);
+
+                    thirdDepth.forEach(cate => {
+                        const option = document.createElement("option");
+                        option.value = cate.id;
+                        option.textContent = cate.categoryName;
+                        // option.selected = cateData3;
+                        cate3.appendChild(option);
+                    });
+                });
+
+            });
+
+            var startDate = "";
+            var endDate = "";
+
+            // 기간 검색        datepicker : startDate
+            flatpickr("#datePicker1", {
+                locale: 'ko',
+                mode: "single",              // 날짜 범위 선택 모드
+                dateFormat: "Y-m-d",        // 날짜 형식
+                defaultDate: null,          // 기본 날짜 없음 (혹은 ["2025-04-01", "2025-04-05"] 같이 설정 가능)
+                // minDate: "today",           // 오늘 이후만 선택
+                onChange: function(selectedDates, dateStr, instance) {
+                console.log("선택된 startDate:", dateStr + " , " + selectedDates[0]);
+                // 선택된 날짜들을 서버로 전달하거나 화면에 표시 가능
+
+                startDate = selectedDates[0];
+
+                checkDateRange();
+
+                }
+            });
+
+            // 기간 검색        datepicker : endDate
+            flatpickr("#datePicker2", {
+                locale: 'ko',
+                mode: "single",              // 날짜 범위 선택 모드
+                dateFormat: "Y-m-d",        // 날짜 형식
+                defaultDate: null,          // 기본 날짜 없음 (혹은 ["2025-04-01", "2025-04-05"] 같이 설정 가능)
+                // minDate: "today",           // 오늘 이후만 선택
+                onChange: function(selectedDates, dateStr, instance) {
+                console.log("선택된 endDate:", dateStr + " , " + selectedDates[0]);
+                
+                endDate = selectedDates[0];
+                
+                checkDateRange();
+
+                }
+            });
+
+            // 시작날짜가 종료날짜보다 값이 큰 경우
+            function checkDateRange() {
+                if (startDate && endDate) {
+                    if (endDate < startDate) {
+                        alert("종료일은 시작일보다 빠를 수 없습니다.");
+
+                        // 종료일 초기화
+                        document.getElementById("datePicker2")._flatpickr.clear();
+                        endDate = null;
+                    }
+                }
+            }
+        </script>
+    </body>
+</html>

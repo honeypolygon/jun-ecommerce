@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="com.ecommerce.project.mappers.admin.AdminBidMapper">
+
+    <select id="selectTodayEndList" parameterType="searchDTO" resultType="hashmap">
+      SELECT FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, Z.*
+      FROM (
+        SELECT
+              itm.id, itm.user_id, itm.auction_code, itm.title, itm.category_path
+              , itm.start_price, itm.bid_unit, itm.auction_start_datetime, itm.auction_end_datetime, itm.create_dtm
+              , usr.userName, usr.userTel, usr.address, usr.detailAddress, usr.extraAddress, img.filename, img.image_url
+              , bid.totalPrice, bid.bidPrice, bid.commPrice, IFNULL(bid.taxPrice, 0) AS taxPrice, bid.bidDtm, bid.userId AS bidUserSeq
+              , (SELECT COUNT(DISTINCT(bid1.userId)) FROM bid AS bid1 WHERE bid1.productSeq = itm.id AND bid1.useYn = 'Y') AS bidCount
+              , (SELECT MAX(bid2.totalPrice) FROM bid AS bid2 WHERE bid2.productSeq = itm.id AND bid2.useYn = 'Y') AS maxPrice
+              , (
+                SELECT usr1.userName
+                FROM bid AS bid3
+                JOIN user AS usr1 ON bid3.userId = usr1.id
+                WHERE bid3.productSeq = itm.id 
+                  AND bid3.useYn = 'Y'
+                ORDER BY bid3.totalPrice DESC
+                LIMIT 1
+              ) AS maxPriceUser
+              , (
+                SELECT usr1.userTel
+                FROM bid AS bid3
+                JOIN user AS usr1 ON bid3.userId = usr1.id
+                WHERE bid3.productSeq = itm.id 
+                  AND bid3.useYn = 'Y'
+                ORDER BY bid3.totalPrice DESC
+                LIMIT 1
+              ) AS maxPriceUserTel
+            FROM item AS itm
+            LEFT OUTER JOIN image AS img ON itm.id = img.item_id AND img.is_main = 1
+            LEFT OUTER JOIN user AS usr ON itm.user_id = usr.userId
+            LEFT OUTER JOIN bid AS bid ON itm.id = bid.productSeq AND bid.useYn = 'Y'
+            , (SELECT @ROWNUM:=0) AS R
+            WHERE 1=1
+              <choose>
+                <when test='searchCategory3 != null and searchCategory3 != ""'>
+                  AND itm.category_id = #{searchCategory3}
+                </when>
+                <when test='searchCategory2 != null and searchCategory2 != ""'>
+                  AND itm.category_id IN (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory2}
+                    ORDER BY id asc
+                      )
+                </when>
+                <when test='searchCategory1 != null and searchCategory1 != ""'>
+                  AND category_id IN (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId IN 
+                      (
+                        SELECT id
+                        FROM category
+                        WHERE 1=1
+                          AND refId = #{searchCategory1}
+                      )    
+                    UNION ALL
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory1}
+                    ORDER BY id asc
+                      )
+                </when>
+              </choose>
+              <choose>
+                <when test='(searchStartHour == null or searchStartHour == "") and (searchEndHour == null or searchEndHour == "")'>
+                  AND DATE_FORMAT(itm.auction_end_datetime, '%Y-%m-%d') BETWEEN #{searchStartDate} AND #{searchEndDate}
+                </when>
+                <when test='(searchStartHour != null and searchStartHour != "") or (searchEndHour != null and searchEndHour != "")'>
+                  <if test='searchStartHour != null and searchStartHour != ""'>
+                  <![CDATA[
+                    AND itm.auction_end_datetime >= DATE_FORMAT(CONCAT(#{searchStartDate}, ' ', #{searchStartHour}), '%Y-%m-%d %T')
+                    AND itm.auction_end_datetime < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+                  ]]>
+                  </if>
+                  <if test='searchEndHour != null and searchEndHour != ""'>
+                  <![CDATA[
+                    AND DATE_FORMAT(itm.auction_end_datetime, '%Y-%m-%d') >= #{searchStartDate}
+                    AND itm.auction_end_datetime <= DATE_FORMAT(CONCAT(#{searchEndDate}, ' ', #{searchEndHour}), '%Y-%m-%d %T')
+                  ]]>
+                  </if>
+                </when>
+              </choose>
+              <if test='searchWord != null and searchWord != ""'>
+                AND (
+                  UPPER(itm.auction_code) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR UPPER(itm.title) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                )
+              </if>
+            GROUP BY itm.id, itm.user_Id
+      ) Z
+      <![CDATA[
+      WHERE Z.bidCount > 0
+      ]]>
+      LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectTodayEndListCount" parameterType="searchDTO" resultType="int">
+      SELECT COUNT(Z.id) AS CNT
+      FROM (
+        SELECT
+              itm.id, itm.user_id
+              , (SELECT COUNT(DISTINCT(bid1.userId)) FROM bid AS bid1 WHERE bid1.productSeq = itm.id AND bid1.useYn = 'Y') AS bidCount
+            FROM item AS itm
+            LEFT OUTER JOIN image AS img ON itm.id = img.item_id AND img.is_main = 1
+            LEFT OUTER JOIN user AS usr ON itm.user_id = usr.userId
+            LEFT OUTER JOIN bid AS bid ON itm.id = bid.productSeq AND bid.useYn = 'Y'
+            , (SELECT @ROWNUM:=0) AS R
+            WHERE 1=1
+              <choose>
+                <when test='searchCategory3 != null and searchCategory3 != ""'>
+                  AND itm.category_id = #{searchCategory3}
+                </when>
+                <when test='searchCategory2 != null and searchCategory2 != ""'>
+                  AND itm.category_id IN (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory2}
+                    ORDER BY id asc
+                      )
+                </when>
+                <when test='searchCategory1 != null and searchCategory1 != ""'>
+                  AND category_id IN (
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId IN 
+                      (
+                        SELECT id
+                        FROM category
+                        WHERE 1=1
+                          AND refId = #{searchCategory1}
+                      )    
+                    UNION ALL
+                    SELECT id
+                    FROM category
+                    WHERE 1=1
+                      AND refId = #{searchCategory1}
+                    ORDER BY id asc
+                      )
+                </when>
+              </choose>
+              <choose>
+                <when test='(searchStartHour == null or searchStartHour == "") and (searchEndHour == null or searchEndHour == "")'>
+                  AND DATE_FORMAT(itm.auction_end_datetime, '%Y-%m-%d') BETWEEN #{searchStartDate} AND #{searchEndDate}
+                </when>
+                <when test='(searchStartHour != null and searchStartHour != "") or (searchEndHour != null and searchEndHour != "")'>
+                  <if test='searchStartHour != null and searchStartHour != ""'>
+                  <![CDATA[
+                    AND itm.auction_end_datetime >= DATE_FORMAT(CONCAT(#{searchStartDate}, ' ', #{searchStartHour}), '%Y-%m-%d %T')
+                    AND itm.auction_end_datetime < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+                  ]]>
+                  </if>
+                  <if test='searchEndHour != null and searchEndHour != ""'>
+                  <![CDATA[
+                    AND DATE_FORMAT(itm.auction_end_datetime, '%Y-%m-%d') >= #{searchStartDate}
+                    AND itm.auction_end_datetime <= DATE_FORMAT(CONCAT(#{searchEndDate}, ' ', #{searchEndHour}), '%Y-%m-%d %T')
+                  ]]>
+                  </if>
+                </when>
+              </choose>
+              <if test='searchWord != null and searchWord != ""'>
+                AND (
+                  UPPER(itm.auction_code) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                  OR UPPER(itm.title) LIKE CONCAT('%', UPPER(#{searchWord}), '%')
+                )
+              </if>
+            GROUP BY itm.id, itm.user_Id
+      ) Z
+      <![CDATA[
+      WHERE Z.bidCount > 0
+      ]]>
+    </select>
+    
+
+  </mapper>

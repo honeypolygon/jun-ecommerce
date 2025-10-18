@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ecommerce.project.mappers.user.MyPageMapper">
+
+  <!-- 전체 입찰 내역 (기존) -->
+  <select id="selectMyBids" resultType="com.ecommerce.project.dto.MyBidDTO">
+  SELECT 
+    b.id AS bidId,
+    b.productSeq,
+    i.title,
+    b.bidPrice,
+    b.bidDtm AS bidDtm, <!-- 입찰일시 -->
+    'ONGOING' AS bidStatus
+  FROM bid b
+  JOIN item i ON b.productSeq = i.id
+  WHERE b.userId = #{userId}
+    AND i.auction_end_datetime >= NOW()
+  ORDER BY b.bidDtm DESC
+</select>
+
+  <!-- 낙찰된 경매 (최고가 입찰) -->
+<select id="getMyWinningBids" resultType="com.ecommerce.project.dto.MyBidDTO" parameterType="long">
+  WITH ranked_bids AS (
+    SELECT 
+      b.id,
+      b.productSeq,
+      i.title,
+      b.bidPrice,
+      i.auction_end_datetime AS bidDtm, <!-- 경매 종료일시 -->
+      b.userId,
+      ROW_NUMBER() OVER (PARTITION BY b.productSeq ORDER BY b.bidPrice DESC, b.bidDtm ASC) AS rn
+    FROM bid b
+    JOIN item i ON b.productSeq = i.id
+    WHERE i.auction_end_datetime &lt; NOW()
+  )
+  SELECT 
+    id AS bidId,
+    productSeq,
+    title,
+    bidPrice,
+    bidDtm,
+    userId
+  FROM ranked_bids
+  WHERE rn = 1 AND userId = #{userId}
+  ORDER BY bidDtm DESC
+</select>
+
+  <!-- 종료된 경매 전체 -->
+<select id="getEndedBids" resultType="com.ecommerce.project.dto.MyBidDTO">
+  SELECT 
+    b.id AS bidId,
+    b.productSeq,
+    i.title,
+    b.bidPrice,
+    i.auction_end_datetime AS bidDtm,
+    'ENDED' AS bidStatus
+  FROM bid b
+  JOIN item i ON b.productSeq = i.id
+  WHERE b.userId = #{userId}
+    AND i.auction_end_datetime &lt; NOW()
+  ORDER BY i.auction_end_datetime DESC
+</select>
+
+  <!-- 유저 정보 조회 -->
+  <select id="getUserInfo" resultType="com.ecommerce.project.dto.UserDTO">
+    SELECT 
+      id, 
+      userId AS userId,
+      userPass AS userPass,
+      userName AS userName,
+      userBirth AS userBirth,
+      userEmail AS userEmail,
+      userTel AS userTel,
+      zipCode AS zipCode,
+      address AS address,
+      detailAddress AS detailAddress,
+      extraAddress AS extraAddress,
+      privacyYn AS privacyYn,
+      receiveYn AS receiveYn,
+      createDtm AS createDtm,
+      updateDtm AS updateDtm,
+      userYn AS userYn,
+      userRole AS userRole,
+      loginType AS loginType
+    FROM user
+    WHERE id = #{userId}
+  </select>
+
+</mapper>

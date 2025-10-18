@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>registerThird</title>
+
+    <link rel="stylesheet" href="../../lib/bootstrap/css/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/user_style.css" />
+    <link rel="stylesheet" href="/css/user_register_style.css" />
+
+    <script src="../../lib/jquery/jquery.min.js"></script>
+    <script src="../../lib/bootstrap/js/bootstrap.min.js"></script>
+</head>
+<body>
+
+	<!--header-->
+    <div th:replace="include/user-header::user-header"></div>
+
+    <!-- 위치 -->
+	<div class="locationTitle mobilePd">			
+		<div class="containerRegi default">
+			<div class="rowRegi">
+				<i class="fa fa-home"></i> 홈 
+				<i class="fa fa-angle-right"></i> 회원서비스 
+				<i class="fa fa-angle-right"></i> <strong class="fcBlue">회원가입</strong>
+			</div>
+			<div class="rowRegi">
+				<h2 class="fs-md"><strong class="fcBlack">회원가입</strong></h2>
+			</div>
+		</div>
+	</div>
+	<!-- /위치 -->
+
+	<div id="subContentsWrap" class="mobilePd">	
+		<div class="containerRegi">
+
+            <!-- 회원가입(3) -->
+            <form name="frmUser" enctype="multipart/form-data"  >
+                <div class="register-form-container">
+
+                    <!-- 순서 -->
+                    <div class="rowRegi visible-lg visible-md visible-sm">
+                        <ul class="join-stop clearfix">
+                            <li><span class="step">STEP01</span><span class="step-tit">약관동의 및<br> 본인확인</span></li>
+                            <li><span class="step">STEP02</span><span class="step-tit">정보입력</span></li>
+                            <li class="on"><span class="step">STEP03</span><span class="step-tit">가입완료</span></li>
+                        </ul>
+                    </div>
+                    <!-- /순서 -->
+                        
+                    <!-- 안내 -->
+                    <h3 class="subTitle fs-md">가입완료</h3>
+
+                    <div class="rowRegi">
+                        <div class="box-choice-all containerBox">
+                            
+                            <div class="registerBox">
+                                <img src="/images/registerImages/vector.png" alt="check" class="check-icon" />
+                                <h2 class="registerTitle">회원가입 완료</h2>
+                                <p class="registerScript">
+                                    <p>사용자 이름: <span th:text="${session.userName}"></span></p>
+                                    <p>사용자 아이디: <span th:text="${session.userId}"></span></p>
+                                    회원가입이 성공적으로 완료되었습니다.
+                                </p>
+                                <p class="info-box">
+                                    * 회원가입 내역 확인 및 수정은 <strong class="highlight">마이페이지 &gt; 회원정보수정</strong>에서 가능합니다.
+                                </p>
+                            </div>
+                            
+                        </div>
+                    </div>
+                    <!--/안내 -->
+
+                    <!-- 버튼 -->
+                    <div class="rowRegi text-center mt50">
+                        <a th:href="@{/user/login}" class="btn btn-lg btn-blue fs16 w160">로그인 바로가기</a>
+
+                    </div> 
+                    <!-- /버튼 -->
+                     
+                </div>
+            </form>
+            <!-- /회원가입(3) -->
+            
+		</div>
+	</div>
+
+	<!--footer-->
+	<div th:replace="include/user-footer::user-footer"></div>
+    
+</body>
+</html>

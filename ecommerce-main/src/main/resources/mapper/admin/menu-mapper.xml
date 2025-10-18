@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+    <mapper namespace="com.ecommerce.project.mappers.admin.MenuMapper">
+
+        <select id="selectMenuList" parameterType="menuDTO" resultType="menuDTO">
+            WITH RECURSIVE menu_tree AS (
+                SELECT 
+                    id as sortId, useRole, menuName, mapUrl, sourceUrl
+                    , parentId, sortOrder, useYn, createDtm
+                    , updateDtm, 1 AS level, CAST(menuName AS CHAR(1000)) AS fullPath
+                FROM menu 
+                WHERE parentId IS NULL
+                    AND useRole = #{useRole}
+
+                UNION ALL
+                
+                SELECT 
+                
+                    m.id as sortId, m.useRole, m.menuName, m.mapUrl, m.sourceUrl
+                    , m.parentId, m.sortOrder, m.useYn, m.createDtm
+                    , m.updateDtm, mt.level +1, <![CDATA[CONCAT(mt.fullPath, ' > ', m.menuName)]]>
+                FROM menu m
+                INNER JOIN menu_tree mt ON m.parentId = mt.sortId
+            )
+            SELECT 
+            ROW_NUMBER() OVER (
+                ORDER BY 
+                CASE WHEN parentId IS NULL THEN sortId ELSE parentId END,
+                level,
+                sortOrder
+            ) AS seq, mt.sortId AS id, mt.useRole, mt.menuName, mt.mapUrl
+            , mt.sourceUrl, mt.parentId, mt.sortOrder, mt.useYn
+            , mt.createDtm, mt.updateDtm, mt.level, mt.fullPath
+            FROM menu_tree mt
+            WHERE  1=1
+                AND mt.sortOrder IS NOT NULL
+            ORDER BY CASE WHEN mt.parentId IS NULL THEN mt.sortId ELSE mt.parentId END, -- 상위 정렬
+            mt.level,
+            mt.sortOrder
+        </select>
+
+        <select id="selectMenuDetailInfo" parameterType="int" resultType="menuDTO">
+            WITH RECURSIVE menu_tree AS (
+                SELECT 
+                    id, useRole, menuName, mapUrl, sourceUrl
+                    , parentId, sortOrder, useYn, createDtm
+                    , updateDtm, 1 AS level, CAST(menuName AS CHAR(1000)) AS fullPath
+                FROM menu 
+                WHERE parentId IS NULL
+                
+                UNION ALL
+                
+                SELECT 
+                    m.id, m.useRole, m.menuName, m.mapUrl, m.sourceUrl
+                    , m.parentId, m.sortOrder, m.useYn, m.createDtm
+                    , m.updateDtm, mt.level +1, <![CDATA[CONCAT(mt.fullPath, ' > ', m.menuName)]]>
+                FROM menu m
+                INNER JOIN menu_tree mt ON m.parentId = mt.id
+            )
+            SELECT * FROM menu_tree
+            WHERE 1=1
+                AND id = #{id}
+                AND sortOrder IS NOT NULL
+            ORDER BY id, level
+        </select>
+
+        <update id="updateMenuSort" statementType="CALLABLE" parameterType="map">
+            {CALL update_menu_sort(#{id, mode=IN, jdbcType=INTEGER}
+                ,#{parent, mode=IN, jdbcType=INTEGER, javaType=Integer}
+                ,#{old_parent, mode=IN, jdbcType=INTEGER, javaType=Integer}
+                ,#{position, mode=IN, jdbcType=INTEGER}
+                ,#{old_position, mode=IN, jdbcType=INTEGER}
+            )}
+        </update>
+
+        <update id="updateMenuInfo" parameterType="menuDTO">
+            UPDATE menu
+            SET
+                menuName = #{menuName}
+                , parentId = #{parentId}
+                , mapUrl = #{mapUrl}
+                , sourceUrl = #{sourceUrl}
+                , sortOrder = #{sortOrder}
+                , useYn = #{useYn}
+            WHERE 1=1
+                AND id = #{id}
+        </update>
+
+        <select id="selectMaxMenuId" parameterType="hashmap" resultType="int">
+            SELECT MAX(id) FROM menu
+        </select>
+
+        <insert id="insertMenu" parameterType="menuDTO" useGeneratedKeys="true" keyProperty="id">
+            INSERT INTO menu (id, useRole, menuName, parentId, sortOrder)
+            VALUES (#{id}, #{useRole}, #{menuName}, #{parentId}, #{sortOrder})
+        </insert>
+
+        <delete id="deleteMenu" parameterType="int">
+            DELETE FROM menu WHERE id = #{id}
+        </delete>
+
+        <select id="selectMenuAccessList" parameterType="searchDTO" resultType="hashmap">
+            SELECT Z.*
+            FROM (
+                SELECT 
+                    FORMAT(@ROWNUM:=@ROWNUM + 1, 0) AS rnum, U.userId, U.userName, M.mapUrl
+                    , CASE WHEN (M.sourceUrl IS NULL OR M.sourceUrl = '') THEN '-'
+		                ELSE M.sourceUrl END AS sourceUrl   
+                    , M.menuName, M.useRole, H.accessIp, H.accessBrowser, H.accessDtm 
+                FROM menu_access_history H 
+                LEFT OUTER JOIN user U ON (H.userId = U.id)
+                LEFT OUTER JOIN menu M ON (H.accessMenuId = M.id)
+                , (SELECT @ROWNUM:=0) R
+                WHERE 1=1
+                    <if test='searchAccessBrowser != null and searchAccessBrowser != "" '>
+                        AND H.accessBrowser = #{searchAccessBrowser}
+                    </if>
+                    <if test='searchStartDate != null and searchStartDate != "" '>
+                        <![CDATA[
+                            AND H.accessDtm >= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d %T')
+                        ]]>
+                    </if>
+                    <if test='searchEndDate != null and searchEndDate != "" '>
+                        <![CDATA[
+                            AND H.accessDtm < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+                        ]]>
+                    </if>
+                    <if test='searchUrlInput != null and searchUrlInput !="" and searchUrlKind == "0"'>
+                        AND UPPER(M.mapUrl) LIKE CONCAT ('%', UPPER(#{searchUrlInput}), '%')
+                    </if>
+                    <if test='searchUrlInput != null and searchUrlInput !="" and searchUrlKind == "1"'>
+                        AND UPPER(M.sourceUrl) LIKE CONCAT ('%', UPPER(#{searchUrlInput}), '%')
+                    </if>
+                    <if test='searchUseRole != null and searchUseRole != "" '>
+                        AND M.useRole = #{searchUseRole}
+                    </if>
+                    <choose>
+                        <when test='searchKey != null and searchKey != "" '>
+                            <if test='searchKey == "1"'>
+                                AND UPPER(U.userId) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                            </if>
+                            <if test='searchKey == "2"'>
+                                AND UPPER(U.userName) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                            </if>
+                            <if test='searchKey == "3"'>
+                                AND H.accessIp LIKE CONCAT ('%', #{searchWord}, '%')
+                            </if>
+                            <if test='searchKey == "4"'>
+                                AND M.menuName LIKE CONCAT ('%', #{searchWord}, '%')
+                            </if>
+                        </when>
+                        <otherwise>
+                            <if test='searchWord != null and searchWord != ""'>
+                                AND (
+                                    UPPER(U.userId) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                                    OR UPPER(U.userName) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                                    OR H.accessIp LIKE CONCAT ('%', #{searchWord}, '%')
+                                    OR M.menuName LIKE CONCAT ('%', #{searchWord}, '%')
+                                )
+                            </if>
+                        </otherwise>
+                    </choose>
+            ) Z
+            ORDER BY Z.accessDtm DESC
+            LIMIT #{offset}, #{pageSize}
+        </select>
+
+        <select id="selectMenuAccessListCount" parameterType="searchDTO" resultType="int">
+            SELECT 
+                COUNT(*)
+            FROM menu_access_history H 
+            LEFT OUTER JOIN user U ON (H.userId = U.id)
+            LEFT OUTER JOIN menu M ON (H.accessMenuId = M.id)
+            , (SELECT @ROWNUM:=0) R
+            WHERE 1=1
+                <if test='searchAccessBrowser != null and searchAccessBrowser != "" '>
+                    AND H.accessBrowser = #{searchAccessBrowser}
+                </if>
+                <if test='searchStartDate != null and searchStartDate != "" '>
+                    <![CDATA[
+                        AND H.accessDtm >= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d %T')
+                    ]]>
+                </if>
+                <if test='searchEndDate != null and searchEndDate != "" '>
+                    <![CDATA[
+                        AND H.accessDtm < DATE_FORMAT(DATE_ADD(#{searchEndDate}, INTERVAL 1 DAY), '%Y-%m-%d %T')
+                    ]]>
+                </if>
+                <if test='searchUrlInput != null and searchUrlInput !="" and searchUrlKind == "0"'>
+                    AND UPPER(M.mapUrl) LIKE CONCAT ('%', UPPER(#{searchUrlInput}), '%')
+                </if>
+                <if test='searchUrlInput != null and searchUrlInput !="" and searchUrlKind == "1"'>
+                    AND UPPER(M.sourceUrl) LIKE CONCAT ('%', UPPER(#{searchUrlInput}), '%')
+                </if>
+                <if test='searchUseRole != null and searchUseRole != "" '>
+                    AND M.useRole = #{searchUseRole}
+                </if>
+                <choose>
+                    <when test='searchKey != null and searchKey != "" '>
+                        <if test='searchKey == "1"'>
+                            AND UPPER(U.userId) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                        </if>
+                        <if test='searchKey == "2"'>
+                            AND UPPER(U.userName) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                        </if>
+                        <if test='searchKey == "3"'>
+                            AND H.accessIp LIKE CONCAT ('%', #{searchWord}, '%')
+                        </if>
+                        <if test='searchKey == "4"'>
+                            AND M.menuName LIKE CONCAT ('%', #{searchWord}, '%')
+                        </if>
+                    </when>
+                    <otherwise>
+                        <if test='searchWord != null and searchWord != ""'>
+                            AND (
+                                UPPER(U.userId) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                                OR UPPER(U.userName) LIKE CONCAT ('%', UPPER(#{searchWord}) , '%')
+                                OR H.accessIp LIKE CONCAT ('%', #{searchWord}, '%')
+                                OR M.menuName LIKE CONCAT ('%', #{searchWord}, '%')
+                            )
+                        </if>
+                    </otherwise>
+                </choose>
+        </select>
+
+    </mapper>

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly 접수대장 수정화면</title>
+<link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico"/>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"><!-- datepicker css -->
+<link rel="stylesheet" href="/css/admin_style.css"/>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/lib/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> <!-- datepicker js -->
+<script src="https://npmcdn.com/flatpickr/dist/l10n/ko.js"></script> <!-- datepicker 한글지원 -->
+<script src="/js/admin_main.js"></script>
+
+</head>
+<body>
+    <div th:replace="~{/include/admin-header :: admin-header}"></div>
+    <div class="admin-sub-container">
+        <form id="productViewForm" name="productViewForm">
+            <input type="hidden" name="searchProgress" th:value="${searchDTO.searchProgress}" />
+            <input type="hidden" name="searchStartDate" th:value="${searchDTO.searchStartDate}" />
+            <input type="hidden" name="searchEndDate" th:value="${searchDTO.searchEndDate}" />
+            <input type="hidden" name="searchDate" th:value="${searchDTO.searchDate}" />
+            <input type="hidden" name="searchCategory1" th:value="${searchDTO.searchCategory1}" />
+            <input type="hidden" name="searchCategory2" th:value="${searchDTO.searchCategory2}" />
+            <input type="hidden" name="searchCategory3" th:value="${searchDTO.searchCategory3}" />
+            <input type="hidden" name="searchKey" th:value="${searchDTO.searchKey}" />
+            <input type="hidden" name="searchWord" th:value="${searchDTO.searchWord}" />
+            <input type="hidden" id="productSeq" name="productSeq" th:value="${productInfo.id}" />
+            <input type="hidden" id="start_price" name="start_price" th:value="${productInfo.start_price}" />
+            <input type="hidden" id="bid_unit" name="bid_unit" th:value="${productInfo.bid_unit}" />
+        </form>
+        <div class="pdctInfoArea">
+            <div class="mb-3 d-md-flex justify-content-between">
+                <div class="pdctReciptArea">
+                    <button type="button" class="btn btn-outline-dark" onclick="openReceipt('sucBid');">낙찰정산서</button>
+                    <button type="button" class="btn btn-outline-dark" onclick="openReceipt('exProduct')">출품정산서</button>
+                    <!-- <button type="button" class="btn btn-outline-danger">경매정산서</button> -->
+                     <!-- TODO -->
+                </div>
+                <div class="pdctTopButtongroup">
+                    <button type="button" class="btn btn-outline-danger me-2" onclick="updateProductInfo();">수정하기</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="goProductList();">목록보기</button>
+                </div>
+            </div>
+            <!-- 진행메모장 -->
+            <div class="pdct-memo mb-4">
+                <span><h3 class="me-2">진행메모장</h3>(경매물품의 진행상태를 남기세요. 관리자만 볼수 있습니다.)</span>
+                <table>
+                    <colgroup>
+                        <col width="20%">
+                        <col />
+                    </colgroup>
+                    <tr>
+                        <th>진행메모</th>
+                        <td>
+                            <textarea id="memo" name="memo"></textarea>
+                            <button type="button" class="btn btn-outline-danger ms-3" th:onclick="saveProductMemo([[${productInfo.id}]]);">등록</button>
+                        </td>
+                    </tr>
+                    <tbody id="productMemoView" th:fragment="productMemoList">
+                        <tr th:if="${#lists.size(memoMap) > 0}" th:each="memo : ${memoMap}">
+                            <th th:text="${#temporals.format(memo.createDtm, 'yyyy-MM-dd HH:mm:ss')}"></th>
+                            <td><span class="me-3" th:text="|${memo.userName} &#58;&nbsp;&nbsp; ${memo.memo}|"></span>
+                                <button type="button" class="btn btn-outline-dark" th:onclick="deleteMemo([[${productInfo['id']}]], [[${memo['id']}]]);">삭제</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 물품 사진 및 입찰정보 -->
+            <h2 th:text="${productInfo.title}"></h2>
+            <div class="pdct-bid-Info mb-5">
+                <div class="productPicDiv">
+                    <div class="pdct-pic">
+                        <img id="mainPic" class="pdctPic" src="" alt="">
+                        <!-- <th:block th:each="img, stat : ${imageMap}"> -->
+                            <!-- <img class="pdctPic"  th:src="${img['image_url']}" th:alt="${img.filename}"> -->
+                        <!-- </th:block> -->
+                        <!-- <img class="pdctPic" src="/images/no-image.png" width="100%">
+                        <img class="pdctPic" src="/images/no-image.png" width="100%"> -->
+                    </div>
+                    <div class="pdct-sub-pic">
+                        <!-- <img class="pdctSubPic" src="/images/no-image.png" width="100%">
+                        <img class="pdctSubPic" src="/images/no-image.png" width="100%">
+                        <img class="pdctSubPic" src="/images/no-image.png" width="100%">
+                        <img class="pdctSubPic" src="/images/no-image.png" width="100%"> -->
+                        <i class="ri-arrow-left-wide-line" th:onclick="changePicture('prev', [[${#lists.size(imageMap)}]]);" style="font-size: 50px; color: rgb(194, 194, 194);"></i>
+                        <th:block th:each="img, status : ${imageMap}">
+                            <a href="javascript: void(0);" th:onclick="showThisPicture([[${img.image_url}]], [[${img.filename}]], [[${status.index}]]);">
+                                <img th:id="'subPic_' + ${status.index}" class="pdctSubPic" th:src="${img['image_url']}" th:alt="${img.filename}">
+                            </a>
+                        </th:block>
+                        <i class="ri-arrow-right-wide-line" th:onclick="changePicture('next', [[${#lists.size(imageMap)}]]);" style="font-size: 50px; color: rgb(194, 194, 194);"></i>
+                    </div>
+                </div>
+                <div class="pdct-bid-detail">
+                    <table class="pdctInfoTable">
+                        <tr>
+                            <td colspan="2" class="txt-bold" th:text="${productInfo.auction_code}"></td>
+                        </tr>
+                        <tr>
+                            <th>입찰마감시간</th>
+                            <td th:text="${#temporals.format(productInfo.auction_end_datetime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        </tr>
+                        <tr>
+                            <th>남은 시간</th>
+                            <td>
+                                <!-- 입찰마감시간 카운트다운 -->
+                                <p id="endTimeCountdown"></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>현재 최고가</th>
+                            <td><span class="txt-bold" th:text="${#numbers.formatInteger(productInfo.maxPrice, 0, 'COMMA')}"></span>원</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="text-center">
+                                최소 입찰금액은 <span class="text-danger" th:text="${#numbers.formatInteger(productInfo.start_price, 0, 'COMMA')}"></span>원,
+                                <br />
+                                입찰단위는 <span class="text-danger" th:text="${#numbers.formatInteger(productInfo.bid_unit, 0, 'COMMA')}"></span>원입니다.</td>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>입찰금액</th>
+                            <td>
+                                <input type="text" id="bidPrice" name="bidPrice" class="form-control input60 in-block text-end" th:oninput="changeTotalBidPrice(this.value);"> 원
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>수수료</th>
+                            <td>
+                                <span id="commPrice" name="commPrice">0</span> 원
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>부가세</th>
+                            <td>
+                                <span id="taxPrice" name="taxPrice">0</span> 원
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>합계금액</th>
+                            <td>
+                                <span id="totalPrice" name="totalPrice">0</span> 원
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="text-align: center;">
+                                <button type="button" id="pdctBidBtn" class="btn btn-primary" onclick="bidProduct();">입찰하기</button>
+                            </td>
+                        </tr>
+                    </table>
+                    <span>
+                        
+                    </span>
+                </div>
+            </div>
+
+            <!-- 입찰자 정보 -->
+            <div class="pdctInfoArea pdct-bidder mb-5">
+                <h3 class="me-2">입찰자 보기</h3>
+                <table id="bidUserRankList">
+                    <colgroup>
+                        <col width="5%"><!-- 순위 -->
+                        <col width="15%"><!-- 입찰자 정보 -->
+                        <col width="15%"><!-- 입찰일시 -->
+                        <col width="10%"><!-- 입찰총액 -->
+                        <col width="10%"><!-- 입찰금액 -->
+                        <col width="20%"><!-- 비고 -->
+                        <col width="5%"><!-- 낙찰 checkbox -->
+                        <col width="5%"><!-- 삭제 -->
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>순위</th>
+                            <th>입찰자 정보</th>
+                            <th>입찰일시</th>
+                            <th>입찰총액</th>
+                            <th>입찰금액</th>
+                            <th>비고</th>
+                            <th>낙찰</th>
+                            <th>삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bidUserRankView" th:fragment="bidUserList">
+                        <tr th:if="${#lists.size(bidMap) > 0}" th:each="bid, idx : ${bidMap}">
+                        <td th:text="${bid.rankOrder}"></td>
+                        <td>
+                            <div th:text="${bid.userName}"></div>
+                            <div th:text="${bid.userTel}"></div>
+                        </td>
+                        <td th:text="${#temporals.format(bid.bidDtm, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        <td><span class="text-danger fw-bold" 
+                            th:id="'totalPrice_' + ${idx.index}"
+                            th:text="${#numbers.formatInteger(bid.totalPrice, 0, 'COMMA')}"></span> 원</td>
+                        <td><input type="text" th:id="'bidPrice_' + ${idx.index}" th:name="'bidPrice_' + ${idx.index}"
+                                class="form-control text-end" 
+                                th:value="${bid.bidPrice}"
+                                th:oninput="chagneBidPrice(this.value, [[${idx.index}]]);" /></td>
+                        <td>
+                            <textarea th:id="'bidMemo_' + ${idx.index}" name="bidMemo" th:text="${bid['bidMemo']}"></textarea>
+                        </td>
+                        <td>
+                            <input type="radio" name="sucBidRaio" th:checked="${bid.sucBidUser == 1}" th:value="${idx.index}"> 
+                            <input type="hidden" th:id="'userId_' + ${idx.index}" th:value="${bid.userId}">
+                            <input type="hidden" th:id="'bidSeq_' + ${idx.index}" th:value="${bid.id}">
+                            <input type="hidden" th:id="'sucBidId_' + ${idx.index}" th:value="${bid['sucBidId']}">
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-outline-dark" th:onclick="changeUseYn([[${bid.productSeq}]], [[${bid.userId}]])">삭제</button> 
+                        </td>
+                        </tr>
+                        <tr th:unless="${#lists.size(bidMap) > 0}">
+                            <td colspan="8">데이터가 없습니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="d-flex justify-content-end">
+                    <button type="button" class="btn btn-outline-danger mt-2 me-2" onclick="saveBidUserInfo();">비고 저장</button>
+                    <button type="button" class="btn btn-outline-primary mt-2" onclick="changeSucBidUser();">낙찰자 결정/변경</button>
+                </div>
+            </div>
+
+            <!-- 물품정보 -->
+            <div class="pdct-info  mb-4">
+                <form id="editProductInfoForm" name="editProductInfoForm">
+                    <input type="hidden" id="itemId" name="id" th:value="${productInfo.id}" />
+                    <h3 class="me-2">물품 정보</h3>
+                    <table>
+                        <colgroup>
+                            <col width="15%">
+                            <col width="35%">
+                            <col width="15%">
+                            <col width="35%">
+                        </colgroup>
+                        <tr>
+                            <th>카테고리</th>
+                            <td colspan="3">
+                                <input type="hidden" id="categoryId" name="categoryId" th:value="${productInfo.category_id}" />
+                                <input type="hidden" id="categoryPath" name="categoryPath" th:value="${productInfo.category_path}" />
+                                <select id="category1" name="category1" class="form-select input20" style="display: inline;">
+                                    <option value="">전체</option>
+                                </select>
+                                &gt;
+                                <select id="category2" name="category2" class="form-select input20" style="display: inline;">
+                                    <option value="">전체</option>
+                                </select>
+                                &gt;
+                                <select id="category3" name="category3" class="form-select input20" style="display: inline;">
+                                    <option value="">전체</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>출품코드</th>
+                            <td th:text="${productInfo.auction_code}"></td>
+                            <th>출품명</th>
+                            <td><input type="text" class="form-control" id="title" name="title" th:value="${productInfo.title}"/></td>
+                        </tr>
+                        <tr>
+                            <th>출품자</th>
+                            <td th:text="${productInfo.user_id}"></td>
+                            <th>접수일시</th>
+                            <td th:text="${#temporals.format(productInfo.create_dtm, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        </tr>
+                        <tr>
+                            <th>최소입찰금액</th>
+                            <td><input type="text" class="form-control input60 inputflex" id="startPrice" name="startPrice" th:value="${productInfo.start_price}"/> 원</td>
+                            <th>입찰단위</th>
+                            <td>
+                                <select id="bidUnit" name="bidUnit" class="form-select input60 inputflex">
+                                    <option>선택하세요</option>
+                                    <option th:selected="${productInfo.bid_unit == 100}" value="100" >100원</option>
+                                    <option th:selected="${productInfo.bid_unit == 200}" value="200">200원</option>
+                                    <option th:selected="${productInfo.bid_unit == 500}" value="500">500원</option>
+                                    <option th:selected="${productInfo.bid_unit == 1000}" value="1000">1,000원</option>
+                                    <option th:selected="${productInfo.bid_unit == 2000}" value="2000">2,000원</option>
+                                    <option th:selected="${productInfo.bid_unit == 5000}" value="5000">5,000원</option>
+                                    <option th:selected="${productInfo.bid_unit == 10000}" value="10000">10,000원</option>
+                                    <option th:selected="${productInfo.bid_unit == 20000}" value="20000">20,000원</option>
+                                    <option th:selected="${productInfo.bid_unit == 50000}" value="50000">50,000원</option>
+                                    <option th:selected="${productInfo.bid_unit == 100000}" value="100000">100,000원</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>사이즈</th>
+                            <td colspan="3">
+                                <input type="text" id="size" name="size" class="form-control input30 inputflex" th:value="${productInfo.size}" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>배송방법</th>
+                            <td>
+                                <input type="radio" id="delivery_method1" name="deliveryMethod" value="택배" th:checked="${productInfo.delivery_method} == '택배'"/>
+                                <label for="delivery_method1" class="me-4">택배</label>
+                                <input type="radio" id="delivery_method2" name="deliveryMethod" value="우편" />
+                                <label for="delivery_method2">우편</label>
+                            </td>
+                            <th>묶은배송 가능여부</th>
+                            <td>
+                                <input type="radio" id="mix_delivery1" name="mixDelivery" value="가능" th:checked="${productInfo.mix_delivery} == '가능'"/>
+                                <label for="mix_delivery1" class="me-4">가능</label>
+                                <input type="radio" id="mix_delivery2" name="mixDelivery" value="불가능" />
+                                <label for="mix_delivery2">불가능</label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>비용부담</th>
+                            <td>
+                                <input type="radio" id="fee_responsibility1" name="feeResponsibility" value="선택부담" 
+                                    th:checked="${productInfo.fee_responsibility} == '선택부담'"
+                                    th:onchange="changeFeeReponsibility(this.value);" />
+                                <label for="fee_responsibility1" class="me-4">선불 또는 착불(구매자 선택 부담)</label><br />
+                                <div id="feeDiv1" th:style="${productInfo.fee_responsibility == '선택부담' ? 'display:block' : 'display: none'}">
+                                    <span class="ms-3 me-2">선불 비용</span>
+                                    <input type="text" id="prepaid_cost1" name="prepaidCost" class="form-control input40 inputflex text-end" th:value="${productInfo.prepaid_cost}" /> 원<br />
+                                    <span class="ms-3 me-2">착불 비용</span>
+                                    <input type="text" id="collect_cost1" name="collectCost" class="form-control input40 inputflex text-end" th:value="${productInfo.collect_cost}" /> 원<br />
+                                </div>
+
+                                <input type="radio" id="fee_responsibility2" name="feeResponsibility" value="착불만 가능" 
+                                    th:checked="${productInfo.fee_responsibility} == '착불만 가능'" 
+                                    th:onchange="changeFeeReponsibility(this.value);" />
+                                <label for="fee_responsibility2">착불만 가능(구매자 부담)</label><br />
+                                <div id="feeDiv2" th:style="${productInfo.fee_responsibility == '착불만 가능' ? 'display:block' : 'display: none'}">
+                                    <span class="ms-3 me-2">착불 비용</span>
+                                    <input type="text" id="collect_cost2" name="collectCost" class="form-control input40 inputflex text-end" th:value="${productInfo.collect_cost}" /> 원<br />
+                                </div>
+
+                                <input type="radio" id="fee_responsibility3" name="feeResponsibility" value="무료" 
+                                    th:checked="${productInfo.fee_responsibility} == '무료'" 
+                                    th:onchange="changeFeeReponsibility(this.value);" />
+                                <label for="fee_responsibility3">무료(판매자 부담)</label>
+                            </td>
+                            <th>과세여부</th>
+                            <td>
+                                <input type="radio" id="tax_status1" name="taxStatus" value="국내산" th:checked="${productInfo.tax_status} == '국내산'"/>
+                                <label for="tax_status1" class="me-4">과세</label>
+                                <input type="radio" id="tax_status2" name="taxStatus" value="해외직구" />
+                                <label for="tax_status2">면세</label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>입찰시작일시</th>
+                            <td>
+                                <input type="hidden" id="auctionStartDatetime" name="auctionStartDatetime" th:value="${#temporals.format(productInfo.auction_start_datetime, 'yyyy-MM-dd HH:mm:ss')}" />
+                                <input type="text" id="datePicker1" name="auction_start_datetime1" class="form-control dateInput" th:value="${#temporals.format(productInfo.auction_start_datetime, 'yyyy-MM-dd')}" style="width: 35%"/>
+                                <select id="start-hour" class="form-select input20 inputflex">
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '00'}" value="00">00</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '01'}" value="01">01</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '02'}" value="02">02</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '03'}" value="03">03</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '04'}" value="04">04</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '05'}" value="05">05</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '06'}" value="06">06</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '07'}" value="07">07</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '08'}" value="08">08</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '09'}" value="09">09</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '10'}" value="10">10</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '11'}" value="11">11</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '12'}" value="12">12</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '13'}" value="13">13</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '14'}" value="14">14</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '15'}" value="15">15</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '16'}" value="16">16</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '17'}" value="17">17</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '18'}" value="18">18</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '19'}" value="19">19</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '20'}" value="20">20</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '21'}" value="21">21</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '22'}" value="22">22</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'HH') == '23'}" value="23">23</option>
+                                </select>
+                                <select id="start-minute"class="form-select input20 inputflex">
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'mm') == '00'}" value="00">00</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_start_datetime, 'mm') == '30'}" value="30">30</option>
+                                </select>
+                            </td>
+                            <th>입찰마감일시</th>
+                            <td>
+                                <input type="hidden" id="auctionEndDatetime" name="auctionEndDatetime" th:value="${#temporals.format(productInfo.auction_end_datetime, 'yyyy-MM-dd HH:mm:ss')}" />
+                                <input type="text" id="datePicker2" name="auction_end_datetime1" class="form-control dateInput" th:value="${#temporals.format(productInfo.auction_end_datetime, 'yyyy-MM-dd')}" style="width: 35%" />
+                                <select id="end-hour" class="form-select input20 inputflex">
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '00'}" value="00">00</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '01'}" value="01">01</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '02'}" value="02">02</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '03'}" value="03">03</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '04'}" value="04">04</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '05'}" value="05">05</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '06'}" value="06">06</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '07'}" value="07">07</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '08'}" value="08">08</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '09'}" value="09">09</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '10'}" value="10">10</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '11'}" value="11">11</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '12'}" value="12">12</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '13'}" value="13">13</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '14'}" value="14">14</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '15'}" value="15">15</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '16'}" value="16">16</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '17'}" value="17">17</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '18'}" value="18">18</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '19'}" value="19">19</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '20'}" value="20">20</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '21'}" value="21">21</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '22'}" value="22">22</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'HH') == '23'}" value="23">23</option>
+                                </select>
+                                <select id="end-minute"class="form-select input20 inputflex">
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'mm') == '00'}" value="00">00</option>
+                                    <option th:selected="${#temporals.format(productInfo.auction_end_datetime, 'mm') == '30'}" value="30">30</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>출품설명</th>
+                            <td colspan="3" class="pt-4 pb-4 ps-3 pe-3">
+                                <textarea id="description" name="description"
+                                    class="form-control"
+                                    th:text="${productInfo.description}"
+                                    cols="175" rows="8">
+                                </textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>출품지역</th>
+                            <td colspan="3" 
+                                th:text="|${productInfo.address} ${productInfo.detailAddress} ${productInfo.extraAddress} &lpar;${productInfo.zipCode}&rpar;|">
+                                
+                            </td>
+                        </tr>
+                    </table>
+                </form>
+            </div>
+
+            <!-- 낙찰정보 -->
+            <div class="sucBid_info mb-5" th:if="${!#lists.isEmpty(sucBidInfo)}">
+                <h3 class="me-2">낙찰 정보</h3>
+                <table>
+                    <tr>
+                        <th rowspan="2">최종낙찰자</th>
+                        <th>이름</th>
+                        <th>아이디</th>
+                        <th>연락처</th>
+                        <th>이메일</th>
+                        <th>낙찰금액</th>
+                        <th>낙찰일자</th>
+                    </tr>
+                    <tr>
+                        <td class="text-center" th:text="${sucBidInfo.userName}"></td>
+                        <td class="text-center" th:text="${sucBidInfo.userId}"></td>
+                        <td class="text-center" th:text="${sucBidInfo.userTel}"></td>
+                        <td class="text-center" th:text="${sucBidInfo.userEmail}"></td>
+                        <td class="text-center" th:text="|${#numbers.formatInteger(sucBidInfo.totalPrice, 0, 'COMMA')} 원|"></td>
+                        <td class="text-center" th:text="${#temporals.format(sucBidInfo.sucBidDtm, 'yyyy-MM-dd')}"></td>
+                    </tr>
+                </table>
+                
+                <h3 class="me-2 mt-4">낙찰 정산 / 낙찰정산서에 반영됩니다.</h3>
+                <table>
+                    <tr>
+                        <th>입찰금액</th>
+                        <th>수수료</th>
+                        <th>부가세</th>
+                        <th>입금합계</th>
+                    </tr>
+                    <tr>
+                        <td class="text-center" th:text="${#numbers.formatInteger(sucBidInfo.bidPrice, 0, 'COMMA')}"></td>
+                        <td class="text-center" th:text="${#numbers.formatInteger(sucBidInfo.commPrice, 0, 'COMMA')}"></td>
+                        <td class="text-center" th:text="${#numbers.formatInteger(sucBidInfo.taxPrice, 0, 'COMMA')}"></td>
+                        <td class="text-center" th:text="${#numbers.formatInteger(sucBidInfo.totalPrice, 0, 'COMMA')}"></td>
+                    </tr>
+                </table>
+                
+                <h3 class="me-2 mt-4">낙찰정산서 유의사항 / 낙찰자에게 남길글을 입력하세요.</h3>
+                <div class="sucBidNotice p-2">
+                    <textarea id="sucBidMemo" name="sucBidMemo" th:text="${sucBidInfo['sucBidMemo']}"></textarea>
+                    <button type="button" class="btn btn-outline-primary ms-2" th:onclick="saveSucBidMemo([[${sucBidInfo.bidSeq}]], [[${sucBidInfo.sucBidProductSeq}]]);">저장</button>
+                </div>
+            </div>
+
+            <!-- 출품정보 -->
+            <div class="exBid_info mb-5">
+                <h3 class="me-2">출품자 정보</h3>
+                <table>
+                    <tr>
+                        <th>이름</th>
+                        <th>아이디</th>
+                        <th>연락처</th>
+                        <th>이메일</th>
+                        <th>출품일자</th>
+                    </tr>
+                    <tr>
+                        <td class="text-center" th:text="${productInfo.userName}"></td>
+                        <td class="text-center" th:text="${productInfo.user_id}"></td>
+                        <td class="text-center" th:text="${productInfo.userTel}"></td>
+                        <td class="text-center" th:text="${productInfo.userEmail}"></td>
+                        <td class="text-center" th:text="${#temporals.format(productInfo.create_dtm, 'yyyy-MM-dd')}"></td>
+                    </tr>
+                </table>
+                
+                <h3 class="me-2 mt-4">출품 정산 / 출품정산서에 반영됩니다.</h3>
+                <table>
+                    <tr>
+                        <th>낙찰금액</th>
+                        <th>수수료</th>
+                        <th>부가세</th>
+                        <th>지급합계</th>
+                    </tr>
+                    <tr>
+                        <td class="text-center">-</td>
+                        <td class="text-center">-</td>
+                        <td class="text-center">-</td>
+                        <td class="text-center">-</td>
+                    </tr>
+                </table>
+            </div>
+            
+        </div>
+    </div>
+    <script th:inline="javascript">
+        const categoryList = [[${categoryList}]];
+        const categories = JSON.parse(categoryList);
+        const currentId = [[${productInfo.category_id}]]
+        let cateData3 = categories.filter((cate) => cate.id === currentId);
+        let cateData2 = categories.filter((cate) => cate.id === cateData3[0].refId);
+        let cateData1 = categories.filter((cate) => cate.id === cateData2[0].refId);
+
+        console.log(cateData3); // 102
+        console.log(cateData2); // 102
+        console.log(cateData1); // 102
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const cate1 = document.getElementById("category1");
+            const cate2 = document.getElementById("category2");
+            const cate3 = document.getElementById("category3");
+
+            // 초기화면 진입시 검색테이블 첫번째 카테고리 불러오기
+            let firstDepth = categories.filter((cate) => cate.refId === 0);
+            
+            firstDepth.forEach(cate => {
+                const option = document.createElement("option");
+                option.value = cate.id;
+                option.textContent = cate.categoryName;
+                if(String(cate.id) == String(cateData1[0].id)) {
+                    option.selected = true;
+                }
+                cate1.appendChild(option);
+            });
+
+            let selectedFirstValue = parseInt(cate1.value);
+            let secondDepth = categories.filter(cate => cate.refId === selectedFirstValue);
+
+            secondDepth.forEach(cate => {
+                const option = document.createElement("option");
+                option.value = cate.id;
+                option.textContent = cate.categoryName;
+                if(String(cate.id) == String(cateData2[0].id)) {
+                    option.selected = true;
+                }
+                cate2.appendChild(option);
+            });
+
+            let selectedSecondValue = parseInt(cate2.value);
+            let thirdDepth = categories.filter(cate => cate.refId === selectedSecondValue);
+
+            thirdDepth.forEach(cate => {
+                const option = document.createElement("option");
+                option.value = cate.id;
+                option.textContent = cate.categoryName;
+                if(String(cate.id) == String(cateData3[0].id)) {
+                    option.selected = true;
+                }
+                cate3.appendChild(option);
+            });
+
+            // 카테고리1 선택시 카테고리2 불러오기
+            cate1.addEventListener("change", function() {
+                cate2.innerHTML = "<option value=''>전체</option>";
+                cate3.innerHTML = "<option value=''>전체</option>";
+
+                let selectedValue = parseInt(cate1.value);
+                let secondDepth = categories.filter(cate => cate.refId === selectedValue);
+
+                secondDepth.forEach(cate => {
+                    const option = document.createElement("option");
+                    option.value = cate.id;
+                    option.textContent = cate.categoryName;
+                    cate2.appendChild(option);
+                });
+            });
+
+            // 카테고리2 선택시 카테고리3 불러오기
+            cate2.addEventListener("change", function() {
+                cate3.innerHTML = "<option value=''>전체</option>";
+                let selectValue = parseInt(cate2.value);
+                let thirdDepth = categories.filter(cate => cate.refId === selectValue);
+
+                thirdDepth.forEach(cate => {
+                    const option = document.createElement("option");
+                    option.value = cate.id;
+                    option.textContent = cate.categoryName;
+                    // option.selected = cateData3;
+                    cate3.appendChild(option);
+                });
+            });
+
+            // 이미지 슬라이더에 첫번째 이미지 세팅
+            let imageMap = [[${imageMap}]];
+            let imageUrl = imageMap[0].image_url;
+            let fileName = imageMap[0].filename;
+
+            $("#mainPic").attr("src", imageUrl);
+            $("#mainPic").attr("alt", fileName);
+            
+            $("#subPic_0").addClass("active");
+        /*                     입찰마감시간 타이머 생성                     */
+            // 입찰마감시간
+            var bidEndTime = [[${productInfo.auction_end_datetime}]];
+            var countDownDate = new Date(bidEndTime).getTime();
+
+            // 1초마다 countdown 업데이트
+            var countdown = setInterval(function() {
+
+                // 현재시간
+                var now = new Date().getTime();
+
+                // 입찰마감시간 - 현재시간 구하기
+                var diffDate = countDownDate - now;
+
+                // 시, 분, 초 계산
+                var day = Math.floor(diffDate / (1000 * 60 * 60 * 24));
+                var hour = Math.floor((diffDate % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                var minute = Math.floor((diffDate % (1000 * 60 * 60)) / (1000 * 60));
+                var second = Math.floor((diffDate % (1000 * 60)) / 1000);
+
+                $("#endTimeCountdown").html(
+                    "<span style='color: red; font-family: bold;'>" + day + "일 " + hour + "시간 " + minute + "분 " + second + "초</span>"
+                );
+                
+                // countdown이 끝나면 텍스트 변경
+                if(diffDate < 0) {
+                    clearInterval(countdown);
+                    $("#endTimeCountdown").html("<span style='color: red; font-family: bold;'>입찰시간이 종료되었습니다.</span>");
+                }
+
+            }, 1000);
+
+
+        });
+
+        var startDate = "";
+        var endDate = "";
+
+        // 기간 검색        datepicker : startDate
+        flatpickr("#datePicker1", {
+            locale: 'ko',
+            mode: "single",              // 날짜 범위 선택 모드
+            dateFormat: "Y-m-d",        // 날짜 형식
+            defaultDate: null,          // 기본 날짜 없음 (혹은 ["2025-04-01", "2025-04-05"] 같이 설정 가능)
+            // minDate: "today",           // 오늘 이후만 선택
+            onChange: function(selectedDates, dateStr, instance) {
+            console.log("선택된 startDate:", dateStr + " , " + selectedDates[0]);
+            // 선택된 날짜들을 서버로 전달하거나 화면에 표시 가능
+
+            startDate = selectedDates[0];
+
+            checkDateRange();
+
+            }
+        });
+
+        // 기간 검색        datepicker : endDate
+        flatpickr("#datePicker2", {
+            locale: 'ko',
+            mode: "single",              // 날짜 범위 선택 모드
+            dateFormat: "Y-m-d",        // 날짜 형식
+            defaultDate: null,          // 기본 날짜 없음 (혹은 ["2025-04-01", "2025-04-05"] 같이 설정 가능)
+            // minDate: "today",           // 오늘 이후만 선택
+            onChange: function(selectedDates, dateStr, instance) {
+            console.log("선택된 endDate:", dateStr + " , " + selectedDates[0]);
+            
+            endDate = selectedDates[0];
+            
+            checkDateRange();
+
+            }
+        });
+
+        // 시작날짜가 종료날짜보다 값이 큰 경우
+        function checkDateRange() {
+            if (startDate && endDate) {
+                if (endDate < startDate) {
+                    alert("종료일은 시작일보다 빠를 수 없습니다.");
+
+                    // 종료일 초기화
+                    document.getElementById("datePicker2")._flatpickr.clear();
+                    endDate = null;
+                }
+            }
+        }
+
+    var txtArea = $("#description");
+    if (txtArea) {
+        txtArea.each(function(){
+            $(this).height(this.scrollHeight);
+        });
+    }
+
+    </script>
+</body>
+</html>

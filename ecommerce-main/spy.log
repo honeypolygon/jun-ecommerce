@@ -1,0 +1,513 @@
+#1743926019191 | took 22ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926026203 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926026252 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926033329 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926033350 | took 4ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+            AND USERYN = ?
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+            AND USERYN = 'Y'
+           
+           
+           
+        ORDER BY id ASC;
+#1743926604207 | took 15ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926607624 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926609944 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926609949 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926685912 | took 17ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926699616 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926699637 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926764849 | took 12ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926767045 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926772893 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926772919 | took 2ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926810685 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926810704 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926973791 | took 9ms | statement | connection 5| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926973811 | took 1ms | statement | connection 5| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926975479 | took 0ms | statement | connection 5| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926975496 | took 0ms | statement | connection 5| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926976398 | took 0ms | statement | connection 5| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743926976414 | took 0ms | statement | connection 5| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927348125 | took 7ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927352555 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927352560 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927354252 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927354279 | took 2ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927356432 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927356455 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927358321 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927358348 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927360411 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927360428 | took 1ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+             
+              AND USERID LIKE '%'?'%'
+             
+             
+             
+             
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+             
+              AND USERID LIKE '%''hjj''%'
+             
+             
+             
+             
+           
+        ORDER BY id ASC;
+#1743927363431 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+        ORDER BY id ASC;
+#1743927363448 | took 0ms | statement | connection 0| url jdbc:p6spy:mysql://localhost:3306/project
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+             
+              AND USERID LIKE '%'?'%'
+             
+             
+             
+             
+           
+        ORDER BY id ASC
+SELECT * FROM user
+        WHERE 1=1
+           
+           
+           
+             
+              AND USERID LIKE '%''hjj''%'
+             
+             
+             
+             
+           
+        ORDER BY id ASC;

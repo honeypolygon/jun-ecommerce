@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidly 메뉴접근이력</title>
+    <link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico"/>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"><!-- datepicker css -->
+    <link rel="stylesheet" href="/css/admin_style.css"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/lib/jquery/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/locales/bootstrap-datepicker.ko.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> <!-- datepicker js -->
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/ko.js"></script> <!-- datepicker 한글지원 -->
+    <script src="/js/admin_main.js"></script>
+</head>
+<body>
+    <div th:replace="~{/include/admin-header :: admin-header}"></div>
+
+    <div class="admin-container">
+        <h4 th:text="${menuName == 'menuAccessList'} ? '메뉴접근이력'"></h4>
+
+        <div class="searchArea mb-2">
+            <form id="menuAccessListForm" name="menuAccessListForm" method="post" action="/admin/menumng/menuaccesslist">
+                <input type="hidden" id="offset" name="offset" th:value="${searchDTO.offset}"/>
+                <input type="hidden" id="currentPage" name="currentPage" th:value="${searchDTO.currentPage}"/>
+                <input type="hidden" id="totalPages" name="totalPages" th:value="${totalPages}"/>
+                <input type="hidden" id="totalCount" name="totalCount" th:value="${totalCount}"/>
+                <input type="hidden" id="excelName" name="excelName" value=""/>
+                <input type="hidden" id="header" name="header" value=""/>
+
+                <table class="mb-4">
+                    <colgroup>
+                        <col width="15%"/>
+                        <col width="35%">
+                        <col width="15%"/>
+                        <col width="35%">
+                    </colgroup>
+                    <tr>
+                        <th>접근 브라우저</th>
+                        <td>
+                            <input type="radio" id="checked_0" name="searchAccessBrowser" th:checked="${searchDTO.searchAccessBrowser == ''}" value=""/> <label for="checked_0" class="form-check-label">전체</label>
+                            <input type="radio" id="checked_1" name="searchAccessBrowser" th:checked="${searchDTO.searchAccessBrowser == 'Chrome'}" value="Chrome"/> <label for="checked_1" class="form-check-label">Chrome</label>
+                            <input type="radio" id="checked_2" name="searchAccessBrowser" th:checked="${searchDTO.searchAccessBrowser == 'Edge'}" value="Edge"/> <label for="checked_2" class="form-check-label">Edge</label>
+                            <input type="radio" id="checked_3" name="searchAccessBrowser" th:checked="${searchDTO.searchAccessBrowser == 'Firefox'}" value="Firefox"/> <label for="checked_3" class="form-check-label">Firefox</label>
+                            <input type="radio" id="checked_4" name="searchAccessBrowser" th:checked="${searchDTO.searchAccessBrowser == 'Safari'}" value="Safari"/> <label for="checked_4" class="form-check-label">Safari</label>
+                        </td>
+                        <th>접근일자</th>
+                        <td colspan="3">
+                            <input type="text" id="datePicker1" class="form-control dateInput" name="searchStartDate" th:value="${searchDTO.searchStartDate}" style="width: 30%"/>&nbsp;&nbsp;&nbsp;~&nbsp;&nbsp;&nbsp; 
+                            <input type="text" id="datePicker2" class="form-control dateInput" name="searchEndDate" th:value="${searchDTO.searchEndDate}" style="width: 30%" />
+                            <button type="button" class="btn btn-primary" th:onclick="setTodayDate();">오늘</button>
+                            <button type="button" class="btn btn-danger" th:onclick="resetDate();">기간초기화</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Url</th>
+                        <td>
+                            <input type="radio" id="mapUrl" name="searchUrlKind" th:checked="${searchDTO.searchUrlKind == '0'}" value="0"> <label for="mapUrl" class="form-check-label">매핑URL</label>
+                            <input type="radio" id="sourceUrl" name="searchUrlKind" th:checked="${searchDTO.searchUrlKind == '1'}" value="1"> <label for="sourceUrl" class="form-check-label">화면URL</label>
+                            <input type="text" id="searchUrlInput" name="searchUrlInput" th:value="${searchDTO.searchUrlInput}" class="form-control wordInput" style="width: 70%;"/>
+                        </td>
+                        <th>접근메뉴구분</th>
+                        <td>
+                            <input type="radio" id="roleChecked_0" name="searchUseRole" th:checked="${searchDTO.searchUseRole == ''}" value=""/> <label for="roleChecked_0" class="form-check-label">전체</label>
+                            <input type="radio" id="roleChecked_1" name="searchUseRole" th:checked="${searchDTO.searchUseRole == 'ADMIN'}" value="ADMIN"/> <label for="roleChecked_1" class="form-check-label">관리자</label>
+                            <input type="radio" id="roleChecked_2" name="searchUseRole" th:checked="${searchDTO.searchUseRole == 'USER'}" value="USER"/> <label for="roleChecked_2" class="form-check-label">사용자</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>검색어</th>
+                        <td colspan="3">
+                            <select name="searchKey" id="searchKey" class="form-select searchKey">
+                                <option th:selected="${searchDTO.searchKey == ''}" value="">전체</option>
+                                <option th:selected="${searchDTO.searchKey == '1'}" value="1">아이디</option>
+                                <option th:selected="${searchDTO.searchKey == '2'}" value="2">이름</option>
+                                <option th:selected="${searchDTO.searchKey == '3'}" value="3">접근IP</option>
+                                <option th:selected="${searchDTO.searchKey == '4'}" value="4">접근메뉴명</option>
+                            </select>
+                            <input type="text" id="searchWord" name="searchWord" th:value="${searchDTO.searchWord}" class="form-control wordInput"/>
+                            <button type="submit" class="btn btn-primary" th:onclick="searchMenuAccessList();">검색</button>
+                            <button type="button" class="btn btn-danger" th:onclick="searchMenuAccessListReset();">초기화</button>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-between">
+                    <div>
+                        <span class="totalCount">전체게시글 : <b th:text="${totalCount}"></b></span>
+                        <span>
+                            <select id="pageSize" name="pageSize" class="form-select ms-3" th:onchange="searchMenuAccessList();">
+                                <option value="10" th:selected="${searchDTO.pageSize == 10}">10개</option>
+                                <option value="20" th:selected="${searchDTO.pageSize == 20}">20개</option>
+                                <option value="30" th:selected="${searchDTO.pageSize == 30}">30개</option>
+                            </select>
+                        </span>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary" onclick="excelDownload('menuAccessListForm', 'menuAccessList');">엑셀 다운로드</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="excelList" class="menuAccessList">
+            <table class="mb-4">
+                <colgroup>
+                    <col width="5%"/><!-- 번호 -->
+                    <col width="8%"/><!-- 아이디 -->
+                    <col width="8%"/><!-- 이름 -->
+                    <col width="15%"/><!-- 매핑URL -->
+                    <col width="15%"/><!-- 화면URL -->
+                    <col width="10%"/><!-- 접근메뉴명 -->
+                    <col width="8%"/><!-- 접근메뉴구분 -->
+                    <col width="10%"/><!-- 접근IP -->
+                    <col width="8%"/><!-- 접근브라우저 -->
+                    <col width="15%"/><!-- 접근일시 -->
+                </colgroup>
+                <tr>
+                    <th>번호</th>
+                    <th>아이디</th>
+                    <th>이름</th>
+                    <th>매핑URL</th>
+                    <th>화면URL</th>
+                    <th>접근메뉴명</th>
+                    <th>접근메뉴구분</th>
+                    <th>접근IP</th>
+                    <th>접근브라우저</th>
+                    <th>접근일시</th>
+                </tr>
+                <tr th:if="${menuAccessList != null and totalCount > 0}" th:each="data : ${menuAccessList}">
+                    <td th:text="${data.rnum}"></td>
+                    <td th:text="${data['userId']}"></td>
+                    <td th:text="${data.userName}"></td>
+                    <td th:text="${data.mapUrl}"></td>
+                    <td th:text="${data.sourceUrl}"></td>
+                    <td th:text="${data.menuName}"></td>
+                    <td th:text="${data.useRole}"></td>
+                    <td th:text="${data.accessIp}"></td>
+                    <td th:text="${data.accessBrowser}"></td>
+                    <td th:text="${#temporals.format(data.accessDtm, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                </tr>
+                <tr th:if="${totalCount == 0}">
+                    <td colspan="10">데이터가 없습니다.</td>
+                </tr>
+            </table>
+
+            <!-- 리스트가 있는 경우만 pagination 노출 -->
+            <th:block th:if="${totalCount > 0}">
+                <div th:replace="~{/include/admin-paging :: admin-paging}"></div>
+                <!-- <nav aria-label="Page navigation example">
+                    <ul class="pagination justify-content-center" th:with="start=${((searchDTO.currentPage - 1)/searchDTO.maxPage_10) * searchDTO.maxPage_10 + 1}, end=${(totalPages == 0) ? 1 : (start + (searchDTO.maxPage_10 - 1)) < totalPages ? (start + (searchDTO.maxPage_10 - 1)) : totalPages }">
+                        <li class="page-item">
+                            <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == 1} ? 'disabled'" th:onclick="goListPageChange(1, 'menuAccessList');" tabindex="-1"><i class="ri-arrow-left-double-line"></i></a>
+                        </li>
+                        <li class="page-item">
+                            <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == 1} ? 'disabled'" th:onclick="goListPageChange([[${searchDTO.currentPage - 1}]], 'menuAccessList');"><i class="ri-arrow-left-s-line"></i></a>
+                        </li>
+                        <th:block th:each="pageNum : ${#numbers.sequence(start, end)}">
+                            <li class="page-item"><a href="#" class="page-link" th:if="${pageNum != searchDTO.currentPage}"  th:onclick="goListPageChange([[${pageNum}]], 'menuAccessList')">[[${pageNum}]]</a></li>
+                            <li class="page-item"><a href="#" class="page-link active" th:if="${pageNum == searchDTO.currentPage}"  th:text="${pageNum}"></a></li>
+                        </th:block>
+                        <li class="page-item">
+                            <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == totalPages} ? 'disabled'" th:onclick="goListPageChange([[${searchDTO.currentPage + 1}]], 'menuAccessList');"><i class="ri-arrow-right-s-line"></i></a>
+                        </li>
+                        <li class="page-item">
+                            <a href="#" class="page-link" th:classappend="${searchDTO.currentPage == totalPages} ? 'disabled'" th:onclick="goListPageChange([[${totalPages}]], 'menuAccessList');"><i class="ri-arrow-right-double-line"></i></a>
+                        </li>
+                    </ul>
+                </nav> -->
+            </th:block>
+        </div>
+    </div>
+
+    <script>
+
+        var startDate = "";
+        var endDate = "";
+
+        // 기간 검색        datepicker : startDate
+        flatpickr("#datePicker1", {
+            locale: 'ko',
+            mode: "single",              // 날짜 범위 선택 모드
+            dateFormat: "Y-m-d",        // 날짜 형식
+            onChange: function(selectedDates, dateStr, instance) {
+            console.log("선택된 startDate:", dateStr + " , " + selectedDates[0]);
+            // 선택된 날짜들을 서버로 전달하거나 화면에 표시 가능
+
+            startDate = selectedDates[0];
+
+            checkDateRange();
+
+            }
+        });
+
+        // 기간 검색        datepicker : endDate
+        flatpickr("#datePicker2", {
+            locale: 'ko',
+            mode: "single",              // 날짜 범위 선택 모드
+            dateFormat: "Y-m-d",        // 날짜 형식
+            onChange: function(selectedDates, dateStr, instance) {
+            console.log("선택된 endDate:", dateStr + " , " + selectedDates[0]);
+            
+            endDate = selectedDates[0];
+            
+            checkDateRange();
+
+            }
+        });
+
+        // 시작날짜가 종료날짜보다 값이 큰 경우
+        function checkDateRange() {
+            if (startDate && endDate) {
+                if (endDate < startDate) {
+                    alert("종료일은 시작일보다 빠를 수 없습니다.");
+
+                    // 종료일 초기화
+                    document.getElementById("datePicker2")._flatpickr.clear();
+                    endDate = null;
+                }
+            }
+        }
+</script>
+</body>
+</html>
